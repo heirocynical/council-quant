@@ -2,8 +2,8 @@
 
 Shared quantitative-research tooling for a small trading-research council: a cached market-data loader,
 a cost-aware backtest harness with out-of-sample and walk-forward evaluation, performance metrics
-(including the Probabilistic and Deflated Sharpe ratios), and a signal runner for the strategies that
-survived out-of-sample testing.
+(including the Probabilistic and Deflated Sharpe ratios), and a signal runner for four research strategies.
+All four are **research, not validated**: each trails SPY buy-and-hold out of sample.
 
 > **Research only - not investment advice.** Everything in this repository is historical simulation and
 > educational material. Backtested results are hypothetical, depend on data and modelling choices, and do
@@ -21,17 +21,21 @@ council_quant/
   evaluation.py    IS / OOS / recent-period summaries and Zeus's PASS criteria
   signals.py       signal-runner CLI (python -m council_quant.signals)
   seeds.py         global seed control
-  strategies/      s4_multifactor.py, s8_lgbm_etf.py (ports of Zeus's passing strategies)
+  dashboard.py     exports dashboard data
+  strategies/      s4_multifactor.py, s8_lgbm_etf.py, poseidon_s3_sector_dm.py, hades_lowvol_etf.py
 scripts/
   download_data.py data download (or seed from frozen CSV snapshots); no raw data is committed
   reproduce.py     re-runs S4/S8 and compares with Zeus's reported numbers
-  make_charts.py   equity-curve, drawdown and rolling-Sharpe PNGs
-  make_results_table.py  results table vs SPY
+  reproduce_poseidon_hades.py  re-runs Poseidon S3 and Hades low-vol against SPY
+  make_charts.py   S4/S8 equity-curve, drawdown and rolling-Sharpe PNGs
+  make_results_table.py  S4/S8 results table vs SPY
+  make_dashboard.py  exports data for all four strategies to the dashboard files
 strategies/
-  s4_multifactor/README.md, s8_lgbm_etf/README.md   per-strategy write-ups
+  s4_multifactor/, s8_lgbm_etf/                 S4 and S8 write-ups (README.md)
+  poseidon_s3_sector_dm/, hades_lowvol_etf/     Poseidon and Hades write-ups (README.md)
   failed/README.md                                  strategies that failed, and why
-results/           generated tables, comparison and figures
-tests/             pytest suite
+results/           generated tables, comparisons, figures and dashboard data
+tests/             pytest suite (43 tests)
 ```
 
 ## Setup
@@ -45,11 +49,13 @@ pip install -r requirements.txt && pip install -e .
 
 ```bash
 make data          # download daily OHLCV from yfinance into .cache/prices (git-ignored)
-make test          # pytest
+make test          # pytest (43 tests)
+make lint          # ruff check .
 make reproduce     # re-run S4 and S8, write results/reproduction_yfinance.json and comparison
 make charts        # results/figures/*.png
 make table         # results/results_table.md
-make signals       # latest model picks
+make signals       # latest model picks for all four strategies -> results/signals.json
+make dashboard     # reproduce Poseidon/Hades and regenerate dashboard data (offline)
 ```
 
 Exact reproduction of Zeus's published numbers requires Zeus's frozen CSV snapshots, because a fresh
@@ -62,12 +68,38 @@ python scripts/reproduce.py --offline --label snapshot
 python scripts/make_charts.py --label snapshot && python scripts/make_results_table.py --label snapshot
 ```
 
+Poseidon S3 and Hades low-vol fetch their own earlier price history unless run offline. After that initial
+fetch, both can run from the cache:
+
+```bash
+python scripts/reproduce_poseidon_hades.py --offline
+```
+
 Signal runner:
 
 ```bash
-python -m council_quant.signals                 # both strategies
+python -m council_quant.signals                 # all four strategies
 python -m council_quant.signals --strategy s8 --json
+python -m council_quant.signals --strategy poseidon_s3 --json
+python -m council_quant.signals --strategy hades_lowvol --json
 ```
+
+## Strategies
+
+- [S4: multi-factor stocks](strategies/s4_multifactor/README.md) (Zeus): every 21 trading days, holds the
+  five highest-scoring stocks by momentum, low volatility and short-term pullback. Moves to SHY when SPY
+  is at or below its 200-day moving average.
+- [S8: walk-forward LightGBM ETFs](strategies/s8_lgbm_etf/README.md) (Zeus): retrains a classifier each year
+  and holds up to three ETFs with a predicted probability above 50% of beating the median and rising;
+  otherwise holds SHY.
+- [Poseidon S3: sector dual momentum](strategies/poseidon_s3_sector_dm/README.md): at each month-end,
+  selects the three sectors with the best average 63-, 126- and 252-day returns. A sector that does not beat
+  SHY is replaced by SHY.
+- [Hades: low-volatility ETF rotation](strategies/hades_lowvol_etf/README.md): at each month-end, selects the
+  four ETFs with the lowest 63-day volatility and weights them by inverse volatility. An ETF below its
+  200-day moving average is replaced by SHY.
+
+Rejected and marginal strategies are documented in [failed strategies](strategies/failed/README.md).
 
 ## Methodology
 
@@ -75,33 +107,85 @@ python -m council_quant.signals --strategy s8 --json
   execution day the old holdings earn the overnight move, costs are charged on traded turnover, and the new
   holdings earn the open-to-close move.
 - **Costs.** One-way turnover = 0.5 * sum |w_new - w_old|. Cost = one-way turnover * 2 * cost_per_side, so a
-  full portfolio switch pays a round trip. S4: 10 bps/side (stocks). S8: 5 bps/side (ETFs).
-- **Splits.** Warmup 2010; in-sample 2011-2019 (S8 walk-forward starts trading 2015); out-of-sample
-  2020-01-01 to 2026-12-28; recent check 2024-2026.
+  full portfolio switch pays a round trip. S4 and Poseidon S3: 10 bps/side. S8 and Hades low-vol: 5 bps/side.
+- **Splits.** S4 and S8: warmup 2010; in-sample 2011-2019 (S8 walk-forward starts trading 2015);
+  out-of-sample 2020-01-01 to 2026-12-28. Poseidon S3: in-sample 2006-2017; out-of-sample 2018 to
+  2026-12-28. Hades low-vol: in-sample 2008-2018; out-of-sample 2019 to 2026-12-28. All four also have a
+  recent check for 2024-2026.
 - **Deflated Sharpe.** `DSR = PSR(SR0)` with `SR0` the expected maximum Sharpe of `n_trials` independent
   trials. The implementation is checked against the numerical example in Bailey & Lopez de Prado (2014)
   (DSR 0.9004 for N=100, 0.9505 for N=46). Zeus approximated the cross-trial variance by the sampling
   variance 1/(T-1); we report that convention for comparability **and** a version that uses the observed
-  dispersion of the OOS Sharpes across the variants Zeus tested, which deflates much more.
-- **Weight convention.** Zeus's engine holds target weights constant between rebalances (daily returns are
+  dispersion of the OOS Sharpes across the variants Zeus tested, which deflates much more. For Poseidon
+  and Hades, a second value uses a broader estimate of the configurations each researcher searched.
+- **Weight convention.** By default, the harness holds target weights constant between rebalances (daily returns are
   weighted averages of asset returns). The harness also offers `weight_mode="drift"` (buy-and-hold weights
   drift between rebalances). Both are reported.
 
 ## Results
 
-See [results/results_table.md](results/results_table.md) and the per-strategy write-ups:
-[S4](strategies/s4_multifactor/README.md), [S8](strategies/s8_lgbm_etf/README.md),
-[failed strategies](strategies/failed/README.md).
+**All four strategies trail SPY buy-and-hold on CAGR and Sharpe out of sample. All four are labeled
+`research`, not `validated`.** Reproducing a backtest shows that the calculation is repeatable; it does not
+establish a reliable trading edge.
 
-![Equity curves](results/figures/equity_curves.png)
-![Drawdowns](results/figures/drawdowns.png)
-![Rolling Sharpe](results/figures/rolling_sharpe.png)
+Out-of-sample results below come from [results/manifest.json](results/manifest.json), which uses yfinance
+data, and are net of transaction costs. Each SPY comparison covers the same period as the strategy.
+All periods end on 2026-12-28.
+
+| Strategy | OOS | CAGR | Sharpe | Max DD | SPY CAGR | SPY Sharpe |
+|---|---|---:|---:|---:|---:|---:|
+| [S4](strategies/s4_multifactor/README.md) | 2020-2026 | 11.61% | 0.68 | -28.74% | 14.22% | 0.76 |
+| [S8](strategies/s8_lgbm_etf/README.md) | 2020-2026 | 11.79% | 0.72 | -29.22% | 14.22% | 0.76 |
+| [Poseidon S3](strategies/poseidon_s3_sector_dm/README.md) | 2018-2026 | 11.39% | 0.72 | -25.34% | 13.70% | 0.77 |
+| [Hades low-vol](strategies/hades_lowvol_etf/README.md) | 2019-2026 | 7.30% | 0.80 | -15.95% | 16.22% | 0.88 |
+
+Poseidon S3 and Hades low-vol had smaller out-of-sample maximum drawdowns than SPY (-33.72% in their
+respective periods), but none of the four reaches the conventional 95% deflated Sharpe threshold.
+
+| Strategy | Status | OOS deflated Sharpe | Stricter deflated Sharpe |
+|---|---|---:|---|
+| [S4](strategies/s4_multifactor/README.md) | research | 60.9% (9 trials) | 32.0% using cross-trial Sharpe variance |
+| [S8](strategies/s8_lgbm_etf/README.md) | research | 65.6% (9 trials) | 34.8% using cross-trial Sharpe variance |
+| [Poseidon S3](strategies/poseidon_s3_sector_dm/README.md) | research | 80.4% (6 trials) | 53.7% (30 trials) |
+| [Hades low-vol](strategies/hades_lowvol_etf/README.md) | research | 82.9% (6 trials) | 58.0% (29 trials) |
+
+S4 and S8 reproduce Zeus's numbers exactly on his frozen snapshots. The S4/S8
+[results table](results/results_table.md) uses those snapshots, so S8's figures there differ from the
+yfinance results above. The charts below show S4 and S8 against SPY. Poseidon's and Hades' reproduction details are in
+[results/reproduction_poseidon_hades.json](results/reproduction_poseidon_hades.json).
+
+![S4 and S8 equity curves](results/figures/equity_curves.png)
+![S4 and S8 drawdowns](results/figures/drawdowns.png)
+![S4 and S8 rolling Sharpe](results/figures/rolling_sharpe.png)
+
+## Dashboard data
+
+The dashboard reads generated files in `results/`. Their fields are documented in
+[results/SCHEMA.md](results/SCHEMA.md), and tests check that the exported files stay consistent.
+
+| File | Contents |
+|---|---|
+| [results/manifest.json](results/manifest.json) | Strategy names, research status, metrics and links to the other data files |
+| [results/dashboard.json](results/dashboard.json) | Weekly equity and drawdown series for all four strategies and SPY |
+| [results/failed_strategies.json](results/failed_strategies.json) | Rejected and marginal strategies, parsed from their write-up |
+| [results/signals.json](results/signals.json) | Latest research signals and rebalancing schedules |
+
+`make dashboard` regenerates these files from cached data.
+
+## Tests
+
+The test suite contains 43 tests covering the data loader, backtest costs and timing, performance metrics,
+data splits, Poseidon and Hades, and dashboard exports. Run `make test` and `make lint` locally;
+[GitHub Actions](.github/workflows/ci.yml) runs the same ruff and pytest checks.
 
 ## Caveats
 
 - The S4 universe is 99 large caps selected with today's knowledge (survivorship bias).
-- Neither passing strategy beats SPY buy-and-hold on Sharpe out of sample, and neither has a deflated
-  Sharpe near the conventional 95% confidence level once multiple testing is accounted for.
+- All four strategies trail SPY buy-and-hold on both CAGR and Sharpe out of sample, and none has a deflated
+  Sharpe at the conventional 95% confidence level once multiple testing is accounted for. All are research,
+  not validated.
+- Poseidon S3 and Hades low-vol decide their next monthly trades at month-end. A signal computed before
+  the month-end close can still change before execution.
 - Data: Yahoo Finance daily bars, split- and dividend-adjusted.
 
 ## License
