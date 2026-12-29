@@ -16,7 +16,7 @@ Static portfolio-grade React + TypeScript dashboard for `council-quant` backtest
 # 1. Regenerate typed JSON from results/ and build ui/dist/
 /workspace/quant-env/bin/python ui/build.py
 
-# 2. Or build + capture all 10 preview PNGs (8 dark + 2 light)
+# 2. Or build + capture all 11 preview PNGs (9 dark + 2 light)
 /workspace/quant-env/bin/python ui/build.py --screenshots
 
 # 3. Preview locally

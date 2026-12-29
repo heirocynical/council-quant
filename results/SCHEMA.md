@@ -100,3 +100,22 @@ Each signal:
 S4 also has `regime`, `spy_close`, `spy_sma200`, `ranking`. S8 has `ranking`. Poseidon S3 has `ranking` and `shy_score`. Hades has `vol63`.
 
 As of 2026-12-28, the next execution for all four is 2027-01-04. For the monthly strategies that trade is decided by the 2026-12-31 close, not the 2026-12-28 close.
+
+## `results/projections_2027.json`
+
+Written by `python -m council_quant.projections`; `python scripts/make_dashboard.py` also regenerates it. It reads each strategy's
+OOS `cagr` and `max_drawdown` from the manifest. Dollar amounts are rounded to cents.
+
+| Field | Meaning |
+|---|---|
+| `schema_version` | Integer, currently 1 |
+| `year` | Projection year, 2027 |
+| `source`, `data_source` | Input manifest and data label |
+| `assumptions` | Hypothetical amounts and contribution schedule |
+| `disclaimer` | Research-only notice |
+| `strategies` | Poseidon S3, S4, S8, Hades low-vol and SPY, in that order |
+
+Each strategy record contains `key, label, benchmark, oos_start, oos_end, oos_cagr, monthly_rate, oos_max_drawdown, lump_sum, contributions, worst_drawdown`.
+`lump_sum` and `contributions` each contain `initial, total_deposited, final_value, profit` and a `monthly`
+array starting before January and ending in December. Profit is the value minus all money deposited,
+including the initial amount.

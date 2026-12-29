@@ -22,6 +22,7 @@ council_quant/
   signals.py       signal-runner CLI (python -m council_quant.signals)
   seeds.py         global seed control
   dashboard.py     exports dashboard data
+  projections.py   hypothetical 2027 projections from out-of-sample results
   strategies/      s4_multifactor.py, s8_lgbm_etf.py, poseidon_s3_sector_dm.py, hades_lowvol_etf.py
 scripts/
   download_data.py data download (or seed from frozen CSV snapshots); no raw data is committed
@@ -35,7 +36,7 @@ strategies/
   poseidon_s3_sector_dm/, hades_lowvol_etf/     Poseidon and Hades write-ups (README.md)
   failed/README.md                                  strategies that failed, and why
 results/           generated tables, comparisons, figures and dashboard data
-tests/             pytest suite (43 tests)
+tests/             pytest suite (63 tests)
 ```
 
 ## Setup
@@ -49,12 +50,13 @@ pip install -r requirements.txt && pip install -e .
 
 ```bash
 make data          # download daily OHLCV from yfinance into .cache/prices (git-ignored)
-make test          # pytest (43 tests)
+make test          # pytest (63 tests)
 make lint          # ruff check .
 make reproduce     # re-run S4 and S8, write results/reproduction_yfinance.json and comparison
 make charts        # results/figures/*.png
 make table         # results/results_table.md
 make signals       # latest model picks for all four strategies -> results/signals.json
+make projections   # hypothetical 2027 projections -> results/projections_2027.json
 make dashboard     # reproduce Poseidon/Hades and regenerate dashboard data (offline)
 ```
 
@@ -158,6 +160,37 @@ yfinance results above. The charts below show S4 and S8 against SPY. Poseidon's 
 ![S4 and S8 drawdowns](results/figures/drawdowns.png)
 ![S4 and S8 rolling Sharpe](results/figures/rolling_sharpe.png)
 
+## 2027 Projections
+
+**These figures are hypothetical averages from past out-of-sample results, not promises.** They show the
+profit for 2027 if each strategy and SPY repeated its historical out-of-sample CAGR, compounded monthly.
+
+| Strategy | $1,000 invested | $40 start + $75/week | Worst drop on $1,000 |
+|---|---:|---:|---:|
+| Poseidon S3 sector momentum | +$114 | +$204 | −$253 |
+| Zeus S4 multi-factor stocks | +$116 | +$208 | −$287 |
+| Zeus S8 machine-learning ETFs | +$118 | +$211 | −$292 |
+| Hades low-volatility rotation | +$73 | +$132 | −$159 |
+| SPY buy and hold (benchmark) | +$142 | +$254 | −$337 |
+
+- **$1,000 invested:** a single $1,000 held for all of 2027.
+- **$40 start + $75/week:** starts with $40 and adds $75 per week for 52 weeks ($3,900), for a total of
+  $3,940. Weekly contributions are grouped into $325 added at the end of each month. Profit is the final value
+  above all $3,940 deposited.
+- **Worst drop on $1,000:** the historical out-of-sample maximum drawdown applied to $1,000. This is a
+  peak-to-trough decline, not necessarily a full-year loss.
+
+A bad year can lose money, as the worst-drop column illustrates, and future losses could be larger than
+those seen in the past. **None of the four strategies beat holding SPY out of sample.** The strategies'
+out-of-sample periods differ, and each uses its own period's CAGR; SPY uses 2020-2026. The historical returns
+are net of the backtest's transaction costs; the projections exclude taxes and any additional costs.
+All amounts are hypothetical examples.
+
+Research only, not financial advice.
+
+Generated from [results/manifest.json](results/manifest.json) into
+[results/projections_2027.json](results/projections_2027.json) by `make projections`.
+
 ## Dashboard data
 
 The dashboard reads generated files in `results/`. Their fields are documented in
@@ -169,13 +202,14 @@ The dashboard reads generated files in `results/`. Their fields are documented i
 | [results/dashboard.json](results/dashboard.json) | Weekly equity and drawdown series for all four strategies and SPY |
 | [results/failed_strategies.json](results/failed_strategies.json) | Rejected and marginal strategies, parsed from their write-up |
 | [results/signals.json](results/signals.json) | Latest research signals and rebalancing schedules |
+| [results/projections_2027.json](results/projections_2027.json) | Hypothetical 2027 profit scenarios for the four strategies and SPY |
 
 `make dashboard` regenerates these files from cached data.
 
 ## Tests
 
-The test suite contains 43 tests covering the data loader, backtest costs and timing, performance metrics,
-data splits, Poseidon and Hades, and dashboard exports. Run `make test` and `make lint` locally;
+The test suite contains 63 tests covering the data loader, backtest costs and timing, performance metrics,
+data splits, Poseidon and Hades, dashboard exports, and 2027 projections. Run `make test` and `make lint` locally;
 [GitHub Actions](.github/workflows/ci.yml) runs the same ruff and pytest checks.
 
 ## Caveats
