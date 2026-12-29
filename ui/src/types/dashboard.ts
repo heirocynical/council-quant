@@ -1,5 +1,5 @@
 export type PeriodKey = "IS" | "OOS" | "REC";
-export type WeightConvention = "fixed" | "drift";
+export type StrategyStatus = "validated" | "research" | "failed";
 
 export interface PeriodInfo {
   key: PeriodKey;
@@ -19,7 +19,9 @@ export interface PeriodMetrics {
   psr?: number;
   dsr?: number;
   dsr_trial_variance?: number;
+  dsr_realistic_trials?: number;
   n_trials?: number;
+  n_trials_realistic?: number;
   trades?: number;
   win_rate?: number;
   profit_factor?: number;
@@ -30,39 +32,24 @@ export interface PeriodMetrics {
 export interface StrategyRecord {
   key: string;
   name: string;
-  short: string;
+  status: StrategyStatus;
+  researcher: string;
+  summary: string;
   color: string;
-  passed: boolean | null;
-  failed_criteria: string[];
-  metrics: Record<WeightConvention, Partial<Record<PeriodKey, PeriodMetrics>>>;
-}
-
-export interface BenchmarkRecord {
-  key: "spy";
-  name: string;
-  short: string;
-  color: string;
+  series_key: string | null;
   metrics: Partial<Record<PeriodKey, PeriodMetrics>>;
 }
 
-export interface CompactCurves {
-  dates: string[];
-  equity: number[][];
-  series: Record<WeightConvention, Record<string, number>>;
-}
-
-export interface ExpandedCurve {
-  key: string;
-  name: string;
-  color: string;
-  bench: boolean;
+export interface SeriesData {
   dates: string[];
   equity: number[];
   drawdown: number[];
+  drawdown_min: number[];
 }
 
 export interface SignalRecord {
   strategy: string;
+  display_name?: string;
   name: string;
   color: string;
   signal_date?: string;
@@ -73,38 +60,39 @@ export interface SignalRecord {
   held_since_last_rebalance?: Record<string, number>;
   next_scheduled_rebalance?: string;
   is_scheduled_rebalance_signal?: boolean;
+  schedule_note?: string;
 }
 
-export interface FailedTable {
-  header: string[];
-  align: ("num" | "text")[];
-  rows: string[][];
-}
-
-export interface FailedNote {
-  text: string;
-  bullet: boolean;
+export interface FailedEntry {
+  key: string;
+  id: string | null;
+  name: string;
+  status: StrategyStatus;
+  reason: string;
+  metrics: Record<string, string>;
+  researcher_verdict?: string | null;
 }
 
 export interface FailedSection {
   title: string;
-  tables: FailedTable[];
-  notes: FailedNote[];
+  entries: FailedEntry[];
+  notes: string[];
 }
 
 export interface FailedRecord {
-  intro: string;
+  source: string;
   sections: FailedSection[];
 }
 
 export interface DashboardMeta {
-  label: string;
   data_source: string;
+  frequency: string;
+  series_notes: string;
   built_at: string;
-  signal_source: string;
-  series_found: boolean;
+  signals_as_of: string | null;
   n_strategies: number;
   n_failed: number;
+  status_counts: Record<StrategyStatus, number>;
   oos_start: string | null;
   oos_end: string | null;
 }
@@ -113,8 +101,8 @@ export interface DashboardPayload {
   meta: DashboardMeta;
   periods: PeriodInfo[];
   strategies: StrategyRecord[];
-  benchmark: BenchmarkRecord;
-  curves: CompactCurves;
+  benchmark: StrategyRecord;
+  series: Record<string, SeriesData>;
   signals: SignalRecord[];
   failed: FailedRecord;
 }
