@@ -1,0 +1,37 @@
+# data and caches
+.cache/
+cache/
+data/
+*.parquet
+*.pkl
+*.pickle
+results/series/
+
+# secrets / local config
+.env
+.env.*
+*.pem
+*.key
+credentials*
+secrets*
+*token*
+*account*
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# notebooks
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# OS
+.DS_Store
