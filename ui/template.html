@@ -34,7 +34,7 @@
   </div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <section id="overview" class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
@@ -49,11 +49,11 @@
           <li><span class="b-ico" aria-hidden="true">↻</span><div><strong>Reproducible and open</strong><span>Cached data, fixed seeds, tests and CI; results regenerate from source.</span></div></li>
         </ul>
       </div>
-      <aside class="hero-panel" aria-label="Headline out-of-sample results">
-        <div class="panel-head"><span>Out-of-sample snapshot</span><span id="oos-range" class="muted"></span></div>
+      <div class="hero-panel">
+        <div class="panel-head"><h2 class="panel-title">Out-of-sample snapshot</h2><span id="oos-range" class="muted"></span></div>
         <div id="hero-stats" class="stat-grid"></div>
         <p class="panel-note" id="hero-note"></p>
-      </aside>
+      </div>
     </div>
     <div class="wrap">
       <ol class="method" aria-label="Methodology">
@@ -107,9 +107,12 @@
         </div>
       </div>
       <div class="card chart-card">
-        <div class="legend" id="eq-legend" aria-label="Toggle series"></div>
-        <div class="chart" id="eq-chart" role="img" aria-label="Equity curves of each strategy and SPY"></div>
-        <details class="data-alt"><summary>View end values as a table</summary><div id="eq-table"></div></details>
+        <div class="legend" id="eq-legend" role="group" aria-label="Equity chart series"></div>
+        <div class="chart" id="eq-chart" role="img" aria-label="Equity curves of each strategy and SPY" aria-describedby="eq-summary eq-help"></div>
+        <p class="chart-summary" id="eq-summary"></p>
+        <p class="sr-only" id="eq-help">Use Left and Right arrow keys to inspect days, Shift with an arrow key to move 21 trading days, and Home and End to jump to the start or end. Escape hides the tooltip.</p>
+        <p class="sr-only" id="eq-chart-status" aria-live="polite" aria-atomic="true"></p>
+        <details class="data-alt"><summary>View selected range as a table</summary><div id="eq-table"></div></details>
       </div>
     </div>
   </section>
@@ -128,8 +131,10 @@
         </div>
       </div>
       <div class="card chart-card">
-        <div class="legend" id="dd-legend" aria-label="Toggle series"></div>
-        <div class="chart" id="dd-chart" role="img" aria-label="Drawdown curves of each strategy and SPY"></div>
+        <div class="legend" id="dd-legend" role="group" aria-label="Drawdown chart series"></div>
+        <div class="chart" id="dd-chart" role="img" aria-label="Drawdown curves of each strategy and SPY" aria-describedby="dd-summary eq-help"></div>
+        <p class="chart-summary" id="dd-summary"></p>
+        <p class="sr-only" id="dd-chart-status" aria-live="polite" aria-atomic="true"></p>
         <div class="dd-stats" id="dd-stats"></div>
       </div>
     </div>
@@ -173,7 +178,9 @@
   </div>
 </footer>
 
-<div id="tooltip" class="tooltip" role="status" aria-live="off" hidden></div>
+<div id="tooltip" class="tooltip" aria-hidden="true" hidden></div>
+<div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<noscript><p class="wrap">This interactive dashboard requires JavaScript to display results.</p></noscript>
 
 <script id="dashboard-data" type="application/json">/*__DATA__*/null</script>
 <script>

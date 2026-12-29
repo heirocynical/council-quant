@@ -16,7 +16,7 @@
       [conv, Object.fromEntries(Object.entries(series).map(([key, ref]) => [key, expanded[ref]]))]));
   })();
   const $ = (id) => document.getElementById(id);
-  const SVGNS = "http://www.w3.org/2000/svg";
+
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const isNum = (v) => typeof v === "number" && isFinite(v);
@@ -44,10 +44,14 @@
         value = o.value;
         [...el.children].forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === value)));
         onChange(value);
+        announce(el.getAttribute("aria-label") + ": " + o.label + ".");
       });
       el.appendChild(b);
     });
     return () => value;
+  }
+  function announce(message) {
+    $("live-status").textContent = message;
   }
   const convOpts = [{ value: "fixed", label: "Fixed weights" }, { value: "drift", label: "Drifting weights" }];
 
@@ -121,7 +125,7 @@
       COLS.map((c) => {
         if (c.key === "name") {
           const tag = isB ? ' <span class="pill pill-neutral">Benchmark</span>' : "";
-          return `<th scope="row" style="font-weight:inherit"><span class="name-cell"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}${tag}</span></th>`;
+          return `<th scope="row" class="row-head"><span class="name-cell"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}${tag}</span></th>`;
         }
         let v = m[c.key];
         if (isB && (c.key === "dsr" || c.key === "dsr_trial_variance")) v = undefined;
@@ -133,7 +137,9 @@
       const k = b.dataset.key;
       if (lb.sort === k) lb.dir = -lb.dir; else { lb.sort = k; lb.dir = k === "name" ? 1 : -1; }
       renderLeaderboard();
-      table.querySelector(`thead button[data-key="${k}"]`)?.focus();
+      table.querySelector(`thead button[data-key="${k}"]`)?.focus({ preventScroll: true });
+      const label = COLS.find((c) => c.key === k).label;
+      announce("Leaderboard sorted by " + label + ", " + (lb.dir === 1 ? "ascending" : "descending") + ".");
     }));
     const p = (D.periods || []).find((x) => x.key === lb.period);
     const any = strategies[0]?.metrics[lb.conv]?.[lb.period];
@@ -169,10 +175,18 @@
     const host = $(kind === "eq" ? "eq-chart" : "dd-chart");
     const v = view[kind];
     let series = seriesFor(v.conv).filter((s) => !hidden[kind].has(s.key));
-    const width = Math.max(320, host.clientWidth || 900);
+    const width = host.clientWidth || 900;
     const height = width < 560 ? 300 : 440;
     if (!series.length) {
-      host.innerHTML = '<div class="empty">No series selected' + (D.meta.series_found ? "." : ": daily return series not found in results/series.") + "</div>";
+      host.innerHTML = '<div class="empty">' + (D.meta.series_found
+        ? "No series selected. Use the buttons above to show a series."
+        : "Chart data unavailable: daily return series were not found when this page was built.") + "</div>";
+      host.removeAttribute("tabindex");
+      host.onkeydown = host.onblur = null;
+      $("tooltip").hidden = true;
+      $(kind + "-summary").textContent = "";
+      $(kind + "-chart-status").textContent = "";
+      if (kind === "eq") $("eq-table").innerHTML = "";
       return;
     }
     const base = seriesFor(v.conv)[0];
@@ -196,6 +210,8 @@
       return arr;
     };
     series = series.map((s) => ({ ...s, vals: rebase(s) }));
+
+    renderChartSummary(kind, series, dates, i0);
 
     const pad = { l: width < 560 ? 46 : 60, r: 16, t: 14, b: 34 };
     const W = width - pad.l - pad.r, H = height - pad.t - pad.b;
@@ -268,25 +284,68 @@
     const area = svg.querySelector(".hover-area");
     const hline = svg.querySelector(".hover-line");
     const tip = $("tooltip");
-    const move = (ev) => {
-      const r = svg.getBoundingClientRect();
-      const px = ((ev.clientX - r.left) / r.width) * width;
-      let i = Math.round(i0 + ((px - pad.l) / W) * (n - 1 - i0));
-      i = Math.max(i0, Math.min(n - 1, i));
+    const showPoint = (i, clientX, clientY) => {
       const x = xOf(i);
       hline.setAttribute("x1", x); hline.setAttribute("x2", x); hline.style.display = "";
-      tip.innerHTML = `<div class="t-date">${esc(dates[i])}</div>` + series.map((s) => {
-        const y = s.vals[i];
-        const txt = y == null ? "–" : kind === "dd" ? (y * 100).toFixed(2) + "%" : y.toFixed(2) + "×";
-        return `<div class="t-row"><span><span class="dot" style="background:${s.color};margin-right:6px"></span>${esc(s.name)}</span><b>${txt}</b></div>`;
-      }).join("");
+      tip.innerHTML = '<div class="t-date">' + esc(dates[i]) + "</div>" + series.map((s) =>
+        '<div class="t-row"><span><span class="dot" style="background:' + esc(s.color) + ';margin-right:6px"></span>' +
+        esc(s.name) + "</span><b>" + chartValue(kind, s.vals[i]) + "</b></div>").join("");
       tip.hidden = false;
-      const tw = tip.offsetWidth;
-      tip.style.left = Math.min(window.innerWidth - tw - 8, ev.clientX + 14) + "px";
-      tip.style.top = Math.max(8, ev.clientY - tip.offsetHeight - 12) + "px";
+      tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, clientX + 14)) + "px";
+      tip.style.top = Math.max(8, clientY - tip.offsetHeight - 12) + "px";
     };
-    area.addEventListener("mousemove", move);
-    area.addEventListener("mouseleave", () => { hline.style.display = "none"; tip.hidden = true; });
+    const hide = () => { hline.style.display = "none"; tip.hidden = true; };
+    area.addEventListener("mousemove", (ev) => {
+      const r = svg.getBoundingClientRect();
+      const px = ((ev.clientX - r.left) / r.width) * width;
+      const i = Math.round(i0 + ((px - pad.l) / W) * (n - 1 - i0));
+      showPoint(Math.max(i0, Math.min(n - 1, i)), ev.clientX, ev.clientY);
+    });
+    area.addEventListener("mouseleave", hide);
+
+    host.tabIndex = 0;
+    let current = n - 1;
+    host.onkeydown = (ev) => {
+      if (ev.key === "Escape") { hide(); return; }
+      const step = ev.shiftKey ? 21 : 1;
+      const moves = {
+        ArrowLeft: current - step, ArrowRight: current + step,
+        Home: i0, End: n - 1, PageUp: current + 21, PageDown: current - 21,
+      };
+      if (!(ev.key in moves)) return;
+      ev.preventDefault();
+      current = Math.max(i0, Math.min(n - 1, moves[ev.key]));
+      const r = svg.getBoundingClientRect();
+      showPoint(current, r.left + xOf(current) / width * r.width, r.top + 160);
+      $(kind + "-chart-status").textContent = dates[current] + ": " + series.map((s) =>
+        s.name + " " + chartValue(kind, s.vals[current])).join(", ");
+    };
+    host.onblur = hide;
+  }
+
+  function chartValue(kind, value) {
+    if (!isNum(value)) return "–";
+    return kind === "dd" ? (value * 100).toFixed(2) + "%" : value.toFixed(2) + "×";
+  }
+
+  function renderChartSummary(kind, series, dates, start) {
+    const end = dates.length - 1;
+    const items = series.map((s) => {
+      if (kind === "eq") return esc(s.name) + " ends at <b>" + chartValue(kind, s.vals[end]) + "</b>";
+      const trough = Math.min(...s.vals.slice(start));
+      return esc(s.name) + " maximum drawdown <b>" + chartValue(kind, trough) + "</b> (" +
+        esc(dates[s.vals.indexOf(trough, start)]) + ")";
+    });
+    $(kind + "-summary").innerHTML = esc(dates[start]) + " to " + esc(dates[end]) + ": " + items.join("; ") + ".";
+    if (kind === "eq") {
+      $("eq-table").innerHTML = '<div class="table-scroll" tabindex="0" role="region" aria-label="Equity values table, scrollable"><table class="tbl">' +
+        '<caption class="sr-only">Equity values for the selected date range</caption><thead><tr>' +
+        '<th scope="col">Series</th><th scope="col" class="num">Start</th><th scope="col" class="num">End</th><th scope="col" class="num">Growth of 1 at end</th>' +
+        '</tr></thead><tbody>' + series.map((s) =>
+          '<tr><th scope="row" class="row-head">' + esc(s.name) + '</th><td class="num">' + esc(dates[start]) +
+          '</td><td class="num">' + esc(dates[end]) + '</td><td class="num">' + chartValue("eq", s.vals[end]) + '</td></tr>'
+        ).join("") + '</tbody></table></div>';
+    }
   }
 
   function renderLegend(kind) {
@@ -297,15 +356,9 @@
       const k = b.dataset.key;
       if (hidden[kind].has(k)) hidden[kind].delete(k); else hidden[kind].add(k);
       renderLegend(kind); drawChart(kind);
+      [...host.querySelectorAll("button")].find((button) => button.dataset.key === k)?.focus({ preventScroll: true });
+      announce(b.textContent.trim() + (hidden[kind].has(k) ? " hidden." : " shown."));
     }));
-  }
-
-  function renderEqTable() {
-    const s = seriesFor(view.eq.conv);
-    if (!s.length) { $("eq-table").innerHTML = ""; return; }
-    $("eq-table").innerHTML = '<table class="tbl"><thead><tr><th>Series</th><th class="num">Start</th><th class="num">End</th><th class="num">Growth of 1</th><th class="num">Max drawdown</th></tr></thead><tbody>' +
-      s.map((x) => `<tr><td>${esc(x.name)}</td><td class="num">${esc(x.dates[0])}</td><td class="num">${esc(x.dates[x.dates.length - 1])}</td><td class="num">${x.equity[x.equity.length - 1].toFixed(2)}×</td><td class="num">${(Math.min(...x.drawdown) * 100).toFixed(2)}%</td></tr>`).join("") +
-      "</tbody></table>";
   }
 
   function renderDdStats() {
@@ -353,7 +406,7 @@
       const bullets = s.notes.filter((n) => n.bullet);
       const paras = s.notes.filter((n) => !n.bullet);
       const notes = s.notes.length ? `<div class="notes">${paras.map((n) => `<p>${md(n.text)}</p>`).join("")}${bullets.length ? `<ul>${bullets.map((n) => `<li>${md(n.text)}</li>`).join("")}</ul>` : ""}</div>` : "";
-      return `<article class="failed-card"><h3><span>${esc(s.title)}</span>${count ? `<span class="count">${count} listed</span>` : ""}</h3>${tables}${notes}</article>`;
+      return `<article class="failed-card"><h3><span>${esc(s.title)}</span> ${count ? `<span class="count">${count} listed</span>` : ""}</h3>${tables}${notes}</article>`;
     }).join("");
   }
 
@@ -400,10 +453,10 @@
   const rangeOpts = [{ value: "full", label: "Full history" }, { value: "oos", label: "Out-of-sample" }];
   segment("eq-range", rangeOpts, "full", (v) => { view.eq.range = v; drawChart("eq"); });
   segment("eq-scale", [{ value: "log", label: "Log" }, { value: "linear", label: "Linear" }], "log", (v) => { view.eq.scale = v; drawChart("eq"); });
-  segment("eq-conv", convOpts, "fixed", (v) => { view.eq.conv = v; renderLegend("eq"); drawChart("eq"); renderEqTable(); });
+  segment("eq-conv", convOpts, "fixed", (v) => { view.eq.conv = v; renderLegend("eq"); drawChart("eq"); });
   segment("dd-range", rangeOpts, "full", (v) => { view.dd.range = v; drawChart("dd"); });
   segment("dd-conv", convOpts, "fixed", (v) => { view.dd.conv = v; renderLegend("dd"); drawChart("dd"); renderDdStats(); });
-  renderLegend("eq"); renderLegend("dd"); renderEqTable(); renderDdStats();
+  renderLegend("eq"); renderLegend("dd"); renderDdStats();
   drawChart("eq"); drawChart("dd");
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawChart("eq"); drawChart("dd"); }, 120); });
