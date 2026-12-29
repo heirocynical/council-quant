@@ -97,6 +97,40 @@ export interface DashboardMeta {
   oos_end: string | null;
 }
 
+export interface ProjectionScenario {
+  initial: number;
+  total_deposited: number;
+  final_value: number;
+  profit: number;
+  monthly: { month: string; value: number; deposited: number; profit: number }[];
+}
+
+export interface ProjectionRecord {
+  key: string;
+  label: string;
+  benchmark: boolean;
+  oos_cagr: number;
+  oos_max_drawdown: number;
+  worst_drawdown: number;
+  lump_sum: ProjectionScenario;
+  contributions: ProjectionScenario;
+}
+
+export interface Projections {
+  year: number;
+  assumptions: {
+    months: number;
+    lump_sum: number;
+    initial: number;
+    weekly_contribution: number;
+    weeks: number;
+    annual_contributions: number;
+    monthly_contribution: number;
+  };
+  disclaimer: string;
+  strategies: ProjectionRecord[];
+}
+
 export interface DashboardPayload {
   meta: DashboardMeta;
   periods: PeriodInfo[];
@@ -105,4 +139,5 @@ export interface DashboardPayload {
   series: Record<string, SeriesData>;
   signals: SignalRecord[];
   failed: FailedRecord;
+  projections: Projections;
 }

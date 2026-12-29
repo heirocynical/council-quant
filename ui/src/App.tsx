@@ -4,6 +4,7 @@ import { FailedStrategiesSection } from "./components/FailedStrategiesSection";
 import { Footer } from "./components/Footer";
 import { HeroSection } from "./components/HeroSection";
 import { LeaderboardSection } from "./components/LeaderboardSection";
+import { ProjectionsSection } from "./components/ProjectionsSection";
 import { PerformanceCharts } from "./components/PerformanceCharts";
 import { SignalsSection } from "./components/SignalsSection";
 import { Topbar } from "./components/Topbar";
@@ -60,6 +61,13 @@ export function App() {
           strategies={payload.strategies}
           benchmark={payload.benchmark}
           series={payload.series}
+          theme={theme}
+          onAnnounce={announce}
+        />
+
+        <ProjectionsSection
+          projections={payload.projections}
+          strategies={[...payload.strategies, payload.benchmark]}
           theme={theme}
           onAnnounce={announce}
         />

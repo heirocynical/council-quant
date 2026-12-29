@@ -2,7 +2,7 @@
 """Build the council-quant React + TypeScript results dashboard.
 
 Reads the committed results schema under results/ (manifest.json,
-dashboard.json, failed_strategies.json and signals.json) through the
+dashboard.json, failed_strategies.json, signals.json and projections_2027.json) through the
 single load_dashboard_data interface, writes typed JSON to
 ui/src/generated/dashboard.json, and runs npm run build in ui/.
 
@@ -75,6 +75,7 @@ class DashboardData:
     signals: list[dict]
     failed: dict
     status_counts: dict[str, int]
+    projections: dict
 
 
 def pick_metrics(raw: object) -> dict:
@@ -117,6 +118,103 @@ def validate_data(data: DashboardData) -> None:
                 raise DataError(f"series {key}: non-finite value in {arr_name}")
 
 
+def projection_number(value: object, name: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        raise DataError(f"projections: {name} must be a finite number")
+    return float(value)
+
+
+def validate_projections(raw: object, manifest: dict) -> dict:
+    """Validate hypothetical projections and check they match the manifest's out-of-sample metrics."""
+
+    def require(obj: object, name: str) -> dict:
+        if not isinstance(obj, dict):
+            raise DataError(f"projections: {name} must be an object")
+        return obj
+
+    def close(a: float, b: float, name: str) -> None:
+        if abs(a - b) > 0.02:
+            raise DataError(f"projections: inconsistent {name}")
+
+    p = require(raw, "root")
+    if p.get("schema_version") != 1 or p.get("year") != 2027:
+        raise DataError("projections: unsupported schema_version or year")
+    if not isinstance(p.get("disclaimer"), str) or not p["disclaimer"]:
+        raise DataError("projections: missing disclaimer")
+    assumptions = require(p.get("assumptions"), "assumptions")
+    clean_assumptions = {}
+    for field in ("months", "lump_sum", "initial", "weekly_contribution", "weeks",
+                  "annual_contributions", "monthly_contribution"):
+        v = projection_number(assumptions.get(field), field)
+        if v < 0:
+            raise DataError(f"projections: {field} cannot be negative")
+        clean_assumptions[field] = assumptions[field]
+    if assumptions["months"] != 12:
+        raise DataError("projections: expected 12 months")
+
+    source = {s["key"]: s for s in manifest["strategies"]}
+    rows = p.get("strategies")
+    expected = ["poseidon_s3", "s4", "s8", "hades_lowvol", "spy"]
+    if not isinstance(rows, list) or [require(r, "strategy").get("key") for r in rows] != expected:
+        raise DataError("projections: expected the four strategies and SPY")
+
+    clean_rows = []
+    for row in rows:
+        key = row["key"]
+        if key not in source:
+            raise DataError(f"projections: {key} not in manifest")
+        oos = source[key]["metrics"]["OOS"]
+        label = row.get("label")
+        if not isinstance(label, str) or not label:
+            raise DataError(f"projections: {key} missing label")
+        cagr = projection_number(row.get("oos_cagr"), f"{key} oos_cagr")
+        dd = projection_number(row.get("oos_max_drawdown"), f"{key} oos_max_drawdown")
+        if cagr != oos.get("cagr") or dd != oos.get("max_drawdown"):
+            raise DataError(f"projections: {key} is stale; run python -m council_quant.projections")
+        if cagr < -1 or not -1 <= dd <= 0:
+            raise DataError(f"projections: {key} metrics out of range")
+        worst = projection_number(row.get("worst_drawdown"), f"{key} worst_drawdown")
+        close(worst, assumptions["lump_sum"] * dd, f"{key} worst_drawdown")
+        out = {"key": key, "label": label, "benchmark": key == "spy", "oos_cagr": cagr,
+               "oos_max_drawdown": dd, "worst_drawdown": worst}
+        rate = (1 + cagr) ** (1 / 12) - 1
+
+        for scenario in ("lump_sum", "contributions"):
+            sc = require(row.get(scenario), f"{key} {scenario}")
+            initial = assumptions["lump_sum"] if scenario == "lump_sum" else assumptions["initial"]
+            add = 0.0 if scenario == "lump_sum" else assumptions["monthly_contribution"]
+            monthly = sc.get("monthly")
+            if not isinstance(monthly, list) or len(monthly) != 13:
+                raise DataError(f"projections: {key} {scenario} must contain a start and 12 months")
+            value = initial
+            deposited = initial
+            clean_monthly = []
+            for i, point in enumerate(monthly):
+                point = require(point, f"{key} {scenario} point")
+                if i:
+                    value = value * (1 + rate) + add
+                    deposited += add
+                if not isinstance(point.get("month"), str):
+                    raise DataError(f"projections: {key} missing month label")
+                cp = {"month": point["month"]}
+                for field, want in (("value", value), ("deposited", deposited), ("profit", value - deposited)):
+                    got = projection_number(point.get(field), f"{key} {scenario} {field}")
+                    close(got, want, f"{key} {scenario} month {i} {field}")
+                    cp[field] = got
+                clean_monthly.append(cp)
+            cs = {"monthly": clean_monthly}
+            for field, want in (("initial", initial), ("total_deposited", deposited),
+                                ("final_value", value), ("profit", value - deposited)):
+                got = projection_number(sc.get(field), f"{key} {scenario} {field}")
+                close(got, want, f"{key} {scenario} {field}")
+                cs[field] = got
+            out[scenario] = cs
+        clean_rows.append(out)
+
+    return {"year": 2027, "assumptions": clean_assumptions, "disclaimer": p["disclaimer"],
+            "strategies": clean_rows}
+
+
 def load_from_manifest(results_dir: Path) -> DashboardData:
     """Read results/manifest.json, dashboard.json, failed_strategies.json and signals.json."""
     manifest = read_json(results_dir / "manifest.json")
@@ -127,6 +225,7 @@ def load_from_manifest(results_dir: Path) -> DashboardData:
     dash = read_json(dash_path)
     failed_raw = read_json(failed_path)
     signals_raw = read_json(signals_path)
+    projections = validate_projections(read_json(results_dir / "projections_2027.json"), manifest)
 
     status_counts = {"validated": 0, "research": 0, "failed": 0}
     active_strategies: list[dict] = []
@@ -213,6 +312,7 @@ def load_from_manifest(results_dir: Path) -> DashboardData:
         signals=clean_signals,
         failed=failed,
         status_counts=status_counts,
+        projections=projections,
     )
 
 
@@ -295,6 +395,7 @@ def build_payload(data: DashboardData) -> dict:
         "series": series_out,
         "signals": signals,
         "failed": data.failed,
+        "projections": data.projections,
     }
 
 

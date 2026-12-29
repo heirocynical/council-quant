@@ -2,9 +2,10 @@
 """Capture preview screenshots of the built React dashboard with headless Chrome (CDP).
 
 Writes only ``dashboard-*.png`` files into the preview directory:
-  Dark mode (8):
+  Dark mode (9):
     dashboard-overview.png, dashboard-leaderboard.png, dashboard-equity-vs-spy.png,
-    dashboard-drawdowns.png, dashboard-failed-strategies.png, dashboard-signals.png,
+    dashboard-drawdowns.png, dashboard-projections-2027.png, dashboard-failed-strategies.png,
+    dashboard-signals.png,
     dashboard-full-page.png, dashboard-mobile.png
   Light mode (2):
     dashboard-overview-light.png, dashboard-mobile-light.png
@@ -38,6 +39,7 @@ SECTIONS = [
     ("leaderboard", "dashboard-leaderboard.png"),
     ("equity", "dashboard-equity-vs-spy.png"),
     ("drawdowns", "dashboard-drawdowns.png"),
+    ("projections", "dashboard-projections-2027.png"),
     ("failed", "dashboard-failed-strategies.png"),
     ("signals", "dashboard-signals.png"),
 ]
@@ -207,7 +209,7 @@ async def run(dist: Path, out: Path, scale: float) -> int:
                     {"x": 0, "y": top, "width": rect["w"], "height": rect["h"] + (rect["y"] - top) + 24, "scale": 1},
                 )
 
-            # Dark mode: 6 desktop sections + full page + mobile
+            # Dark mode: 7 desktop sections + full page + mobile
             await load(1440, 900, "dark")
             for sid, fname in SECTIONS:
                 await capture_section(sid, fname)
@@ -242,7 +244,7 @@ async def run(dist: Path, out: Path, scale: float) -> int:
             if cdp.errors:
                 print("[ui] page errors:\n  " + "\n  ".join(cdp.errors), file=sys.stderr)
                 return 1
-            print("[ui] no page errors (10 screenshots captured: 8 dark + 2 light)", file=sys.stderr)
+            print("[ui] no page errors (11 screenshots captured: 9 dark + 2 light)", file=sys.stderr)
     finally:
         server.shutdown()
         server.server_close()

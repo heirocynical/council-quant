@@ -96,7 +96,7 @@ html {
   scroll-padding-top: 84px;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1279px) {
   html {
     scroll-padding-top: 120px;
   }

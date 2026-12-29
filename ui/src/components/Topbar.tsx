@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { href: "#leaderboard", label: "Leaderboard" },
   { href: "#equity", label: "Equity vs SPY" },
   { href: "#drawdowns", label: "Drawdowns" },
+  { href: "#projections", label: "2027 Projections" },
   { href: "#failed", label: "Failed strategies" },
   { href: "#signals", label: "Today's signals" },
 ];
@@ -26,7 +27,7 @@ export function Topbar({
       className="sticky top-0 z-50 border-b backdrop-blur-md"
       style={{ backgroundColor: "var(--header-bg)", borderColor: "var(--line)" }}
     >
-      <div className="mx-auto flex w-[min(1200px,calc(100%-24px))] flex-wrap items-center gap-x-2 gap-y-1.5 py-2.5 sm:w-[min(1200px,calc(100%-48px))] sm:gap-x-4 lg:h-16 lg:flex-nowrap lg:py-0">
+      <div className="mx-auto flex w-[min(1200px,calc(100%-24px))] flex-wrap items-center gap-x-2 gap-y-1.5 py-2.5 sm:w-[min(1200px,calc(100%-48px))] sm:gap-x-4 xl:h-16 xl:flex-nowrap xl:py-0">
         <a
           href="#overview"
           aria-label="council-quant home"
@@ -54,7 +55,7 @@ export function Topbar({
 
         <nav
           aria-label="Sections"
-          className="order-3 w-full min-w-0 overflow-x-auto lg:order-2 lg:ml-auto lg:w-auto"
+          className="order-3 w-full min-w-0 overflow-x-auto xl:order-2 xl:ml-auto xl:w-auto"
         >
           <ul className="m-0 flex list-none gap-1 p-0">
             {NAV_LINKS.map((item) => (
@@ -71,7 +72,7 @@ export function Topbar({
           </ul>
         </nav>
 
-        <div className="order-2 ml-auto flex items-center gap-2 lg:order-3 lg:ml-2">
+        <div className="order-2 ml-auto flex items-center gap-2 xl:order-3 xl:ml-2">
           <button
             type="button"
             onClick={() => {

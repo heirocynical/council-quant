@@ -77,3 +77,26 @@ test.describe("council-quant dashboard", () => {
     expect(externalUrls).toEqual([]);
   });
 });
+
+test("2027 Projections is reachable from the nav and switches scenarios", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "2027 Projections" }).click();
+  await expect(page).toHaveURL(/#projections$/);
+
+  const section = page.locator("#projections");
+  await expect(section.getByRole("heading", { level: 2, name: "2027 Projections" })).toBeVisible();
+  const table = section.getByRole("region", { name: "2027 Projections table, scrollable" });
+  await expect(table.locator("tbody tr")).toHaveCount(5);
+  await expect(section).toContainText("Research only, not financial advice.");
+  await expect(section.locator("svg.recharts-surface")).toHaveCount(1);
+
+  const other = section.getByRole("button", { name: "$40 start + $75/week" });
+  await other.click();
+  await expect(other).toHaveAttribute("aria-pressed", "true");
+
+  const chart = section.getByRole("group", { name: "Cumulative projected profit by month" });
+  await chart.focus();
+  await page.keyboard.press("End");
+  await expect(section.getByText(/^Dec:/)).toBeVisible();
+});
