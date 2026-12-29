@@ -2,7 +2,8 @@
 """Build the council-quant React + TypeScript results dashboard.
 
 Reads the committed results schema under results/ (manifest.json,
-dashboard.json, failed_strategies.json, signals.json and projections_2027.json) through the
+dashboard.json, failed_strategies.json, signals.json, projections_2027.json, asset_presets.json
+and reproduction results) through the
 single load_dashboard_data interface, writes typed JSON to
 ui/src/generated/dashboard.json, and runs npm run build in ui/.
 
@@ -76,6 +77,7 @@ class DashboardData:
     failed: dict
     status_counts: dict[str, int]
     projections: dict
+    calculator: dict
 
 
 def pick_metrics(raw: object) -> dict:
@@ -226,6 +228,15 @@ def load_from_manifest(results_dir: Path) -> DashboardData:
     failed_raw = read_json(failed_path)
     signals_raw = read_json(signals_path)
     projections = validate_projections(read_json(results_dir / "projections_2027.json"), manifest)
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from council_quant.calculator import VOLATILITY_SOURCES, build_calculator_data
+
+    calculator = build_calculator_data(
+        manifest,
+        read_json(results_dir / "asset_presets.json"),
+        {name: read_json(results_dir / name) for name in sorted({v[0] for v in VOLATILITY_SOURCES.values()})},
+    )
 
     status_counts = {"validated": 0, "research": 0, "failed": 0}
     active_strategies: list[dict] = []
@@ -313,6 +324,7 @@ def load_from_manifest(results_dir: Path) -> DashboardData:
         failed=failed,
         status_counts=status_counts,
         projections=projections,
+        calculator=calculator,
     )
 
 
@@ -396,6 +408,7 @@ def build_payload(data: DashboardData) -> dict:
         "signals": signals,
         "failed": data.failed,
         "projections": data.projections,
+        "calculator": data.calculator,
     }
 
 
