@@ -99,7 +99,7 @@ export function SignalsSection({
             const status = strat?.status ?? "research";
 
             return (
-              <article key={sig.strategy} className="cq-card cq-container p-5">
+              <article key={sig.strategy} className="cq-card cq-container min-w-0 overflow-hidden p-5">
                 <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
                   <h3
                     className="m-0 flex items-center gap-2 text-[17px] font-semibold"

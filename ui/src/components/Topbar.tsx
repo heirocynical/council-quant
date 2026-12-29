@@ -26,11 +26,11 @@ export function Topbar({
       className="sticky top-0 z-50 border-b backdrop-blur-md"
       style={{ backgroundColor: "var(--header-bg)", borderColor: "var(--line)" }}
     >
-      <div className="mx-auto flex w-[min(1200px,calc(100%-28px))] flex-wrap items-center gap-x-4 gap-y-1.5 py-2.5 sm:w-[min(1200px,calc(100%-48px))] lg:h-16 lg:flex-nowrap lg:py-0">
+      <div className="mx-auto flex w-[min(1200px,calc(100%-24px))] flex-wrap items-center gap-x-2 gap-y-1.5 py-2.5 sm:w-[min(1200px,calc(100%-48px))] sm:gap-x-4 lg:h-16 lg:flex-nowrap lg:py-0">
         <a
           href="#overview"
           aria-label="council-quant home"
-          className="inline-flex items-center gap-2.5 text-[17px] font-bold tracking-[-0.01em] no-underline hover:no-underline"
+          className="inline-flex items-center gap-2 text-[15px] font-bold tracking-[-0.01em] no-underline hover:no-underline sm:gap-2.5 sm:text-[17px]"
           style={{ color: "var(--text)" }}
         >
           <span

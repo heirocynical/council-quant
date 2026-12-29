@@ -172,9 +172,9 @@ export function HeroSection({
               const badge = statusBadge(s, isBench);
               const dotColor = seriesColorForTheme(s.color, theme);
               return (
-                <div key={s.key} className="cq-inset cq-container px-3.5 py-2.5">
+                <div key={s.key} className="cq-inset cq-container min-w-0 overflow-hidden px-3.5 py-2.5">
                   <div className="cq-stat-head mb-1.5 flex items-center justify-between gap-2">
-                    <span className="flex min-w-0 items-center gap-2 text-sm font-semibold" style={{ color: "var(--text)" }}>
+                    <span className="flex max-w-full min-w-0 items-center gap-2 text-sm font-semibold" style={{ color: "var(--text)" }}>
                       <span
                         className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
                         style={{ backgroundColor: dotColor }}

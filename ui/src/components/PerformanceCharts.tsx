@@ -615,7 +615,7 @@ export function PerformanceCharts({
                     ? (s.maxDrawdown - spyDdStat!.maxDrawdown!) * 100
                     : null;
                 return (
-                  <div key={s.key} className="cq-inset px-3.5 py-3">
+                  <div key={s.key} className="cq-inset min-w-0 px-3.5 py-3">
                     <div className="flex items-center gap-2 text-[13px]" style={{ color: "var(--muted)" }}>
                       <span
                         className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"

@@ -58,7 +58,7 @@ export function FailedStrategiesSection({
               new Set(sec.entries.flatMap((e) => Object.keys(e.metrics ?? {})))
             );
             return (
-              <article key={`${sec.title}-${secIdx}`} className="cq-card p-5">
+              <article key={`${sec.title}-${secIdx}`} className="cq-card min-w-0 overflow-hidden p-5">
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="m-0 text-[17px] font-semibold" style={{ color: "var(--text)" }}>
                     {sec.title}
