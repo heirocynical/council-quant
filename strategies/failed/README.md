@@ -72,5 +72,5 @@ rejected strategies. Details: `strategies/poseidon_s3_sector_dm/README.md` and
 
 | ID | Strategy | OOS window | OOS CAGR | OOS Sharpe | OOS max DD | Why it is not validated |
 |---|---|---|---:|---:|---:|---|
-| Poseidon S3 | Sector ETF dual momentum, top 3 + SHY | 2018-2026 | 11.39% | 0.724 | -25.34% | Trails SPY (13.70% CAGR, Sharpe 0.770); OOS DSR 80.4% at n=6 and 53.7% at n=30 |
-| Hades low-vol | Low-vol + trend ETF rotation, top 4 | 2019-2026 | 7.30% | 0.802 | -15.95% | Trails SPY (16.22% CAGR, Sharpe 0.876); OOS DSR 82.9% at n=6 and 58.0% at n=29 |
+| poseidon_s3 | Sector ETF dual momentum, top 3 + SHY | 2018-2026 | 11.39% | 0.724 | -25.34% | Trails SPY (13.70% CAGR, Sharpe 0.770); OOS DSR 80.4% at n=6 and 53.7% at n=30 |
+| hades_lowvol | Low-vol + trend ETF rotation, top 4 | 2019-2026 | 7.30% | 0.802 | -15.95% | Trails SPY (16.22% CAGR, Sharpe 0.876); OOS DSR 82.9% at n=6 and 58.0% at n=29 |
