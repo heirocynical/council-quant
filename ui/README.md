@@ -1,5 +1,7 @@
 # council-quant dashboard
 
+See [SPEC.md](SPEC.md) for the purpose, sections and data contract.
+
 A static, single-file results dashboard for the council-quant research repo. It shows the
 strategy leaderboard, equity curves and drawdowns against SPY buy-and-hold, the record of
 failed strategies, and the latest model signals.
@@ -74,6 +76,7 @@ leaderboard, charts and hero automatically, as long as their series follow the
 
 ```
 ui/
+  SPEC.md                requirements and data contract
   build.py               reads results and signals, writes site/index.html
   capture.py             headless-Chrome screenshots of each section
   template.html          page structure
@@ -85,3 +88,8 @@ ui/
 
 The dashboard never reads account data and contains no broker or order code. Signal fields
 are whitelisted to research outputs (tickers, target weights, rankings, dates).
+
+All sources are read by `load_dashboard_data()` in `ui/build.py`, which returns and validates a
+normalized `DashboardData` object. Supporting the upcoming `results/manifest.json`,
+`dashboard.json`, `failed_strategies.json` and `signals.json` only requires a new loader that
+returns the same object.
