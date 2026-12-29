@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="council-quant: rigorous, cost-aware and honest backtests of trading strategies, compared with SPY buy-and-hold. Research only, not investment advice.">
+<title>council-quant · Strategy research dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cpath d='M6 22l6-7 5 4 9-11' fill='none' stroke='%235eead4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#overview" aria-label="council-quant home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22"><path d="M6 22l6-7 5 4 9-11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>council<span class="brand-dim">-quant</span></span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="nav">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#leaderboard">Leaderboard</a></li>
+        <li><a href="#equity">Equity vs SPY</a></li>
+        <li><a href="#drawdowns">Drawdowns</a></li>
+        <li><a href="#failed">Failed strategies</a></li>
+        <li><a href="#signals">Today's signals</a></li>
+      </ul>
+    </nav>
+    <span class="pill pill-warn" title="Research only, not investment advice">Research only</span>
+  </div>
+</header>
+
+<main id="main">
+  <section id="overview" class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Open-source quantitative research toolkit</p>
+        <h1 id="hero-title">Honest backtests for people who trade on evidence.</h1>
+        <p class="lede">council-quant tests trading ideas the way they would actually have traded: signals computed on the close, executed at the <strong>next open</strong>, and charged realistic <strong>transaction costs</strong>. Strategies are judged on <strong>purged out-of-sample splits</strong> and a <strong>deflated Sharpe ratio</strong> that accounts for how many variants were tried, and every result is shown next to simply holding SPY.</p>
+        <p class="lede">It is built for quant researchers, systematic traders and students who want to know whether an edge is real before risking anything on it. The full record is published, including the <strong>strategies that failed</strong>, so results can be judged against everything that was attempted. Every number is <strong>reproducible</strong> from open tooling: the backtests, tables and charts regenerate from source, and this dashboard rebuilds from those results.</p>
+        <ul class="benefits" aria-label="How the project helps">
+          <li><span class="b-ico" aria-hidden="true">◎</span><div><strong>Cost-aware by default</strong><span>Turnover costs and next-open execution, so paper edges that vanish after friction are exposed.</span></div></li>
+          <li><span class="b-ico" aria-hidden="true">⊘</span><div><strong>Guards against overfitting</strong><span>Purged splits, out-of-sample and recent-period checks, and deflated Sharpe ratios.</span></div></li>
+          <li><span class="b-ico" aria-hidden="true">≡</span><div><strong>Honest reporting</strong><span>Benchmarked against SPY, with failed and rejected strategies kept on the record.</span></div></li>
+          <li><span class="b-ico" aria-hidden="true">↻</span><div><strong>Reproducible and open</strong><span>Cached data, fixed seeds, tests and CI; results regenerate from source.</span></div></li>
+        </ul>
+      </div>
+      <aside class="hero-panel" aria-label="Headline out-of-sample results">
+        <div class="panel-head"><span>Out-of-sample snapshot</span><span id="oos-range" class="muted"></span></div>
+        <div id="hero-stats" class="stat-grid"></div>
+        <p class="panel-note" id="hero-note"></p>
+      </aside>
+    </div>
+    <div class="wrap">
+      <ol class="method" aria-label="Methodology">
+        <li><span class="step">01</span><strong>Next-open execution</strong><p>Signals use the close of day t−1 and trade at the open of day t. No same-bar fills.</p></li>
+        <li><span class="step">02</span><strong>Transaction costs</strong><p>Costs are charged on one-way turnover: 10 bps per side for stocks, 5 bps per side for ETFs.</p></li>
+        <li><span class="step">03</span><strong>Purged splits</strong><p>In-sample 2011–2019, out-of-sample 2020–2026, recent check 2024–2026, with purge gaps between them.</p></li>
+        <li><span class="step">04</span><strong>Deflated Sharpe</strong><p>Bailey &amp; López de Prado (2014), reported on the sampling-variance convention and with cross-trial variance.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="leaderboard" class="section" aria-labelledby="lb-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Results</p>
+          <h2 id="lb-title">Strategy leaderboard</h2>
+          <p class="sub">Net of costs. Click a column header to sort. Sharpe and Sortino are annualised (252 trading days, risk-free rate 0).</p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Evaluation period" id="lb-period"></div>
+          <div class="seg" role="group" aria-label="Weight convention" id="lb-conv"></div>
+        </div>
+      </div>
+      <p class="scroll-hint">Scroll sideways to see every column.</p>
+      <div class="card table-card">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Leaderboard table, scrollable">
+          <table class="tbl" id="lb-table">
+            <caption class="sr-only">Strategy performance metrics compared with SPY buy-and-hold</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="table-foot" id="lb-foot"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="equity" class="section" aria-labelledby="eq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Growth of 1 unit, net of costs</p>
+          <h2 id="eq-title">Equity curves vs SPY</h2>
+          <p class="sub">Cumulative growth of each strategy against SPY buy-and-hold. The shaded band marks the out-of-sample period.</p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Chart range" id="eq-range"></div>
+          <div class="seg" role="group" aria-label="Equity scale" id="eq-scale"></div>
+          <div class="seg" role="group" aria-label="Weight convention" id="eq-conv"></div>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="legend" id="eq-legend" aria-label="Toggle series"></div>
+        <div class="chart" id="eq-chart" role="img" aria-label="Equity curves of each strategy and SPY"></div>
+        <details class="data-alt"><summary>View end values as a table</summary><div id="eq-table"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="drawdowns" class="section" aria-labelledby="dd-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Risk</p>
+          <h2 id="dd-title">Drawdowns</h2>
+          <p class="sub">Decline from each strategy's previous peak. Shallower drawdowns are easier to stick with in practice.</p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Chart range" id="dd-range"></div>
+          <div class="seg" role="group" aria-label="Weight convention" id="dd-conv"></div>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="legend" id="dd-legend" aria-label="Toggle series"></div>
+        <div class="chart" id="dd-chart" role="img" aria-label="Drawdown curves of each strategy and SPY"></div>
+        <div class="dd-stats" id="dd-stats"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="failed" class="section" aria-labelledby="fl-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">The full record</p>
+          <h2 id="fl-title">Failed strategies</h2>
+          <p class="sub" id="fl-intro"></p>
+        </div>
+      </div>
+      <div id="failed-body" class="failed-grid"></div>
+    </div>
+  </section>
+
+  <section id="signals" class="section" aria-labelledby="sg-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Model output</p>
+          <h2 id="sg-title">Today's signals</h2>
+          <p class="sub">Latest target weights produced by each strategy's rules, as of the signal close. These are research outputs, not trade instructions.</p>
+        </div>
+        <p class="asof" id="sg-asof"></p>
+      </div>
+      <div id="signals-body" class="signals-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="disclaimer" role="note">
+      <strong>Research only. Not financial advice.</strong>
+      Everything on this page is historical simulation and educational material. Backtested results are hypothetical, depend on data and modelling choices, and do not predict future returns. Nothing here is a recommendation to buy or sell any security. The project does not connect to any broker and cannot place orders.
+    </div>
+    <p class="foot-meta" id="foot-meta"></p>
+  </div>
+</footer>
+
+<div id="tooltip" class="tooltip" role="status" aria-live="off" hidden></div>
+
+<script id="dashboard-data" type="application/json">/*__DATA__*/null</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
