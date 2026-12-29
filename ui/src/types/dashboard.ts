@@ -1,3 +1,5 @@
+import type { CalculatorData } from "../lib/calculator";
+
 export type PeriodKey = "IS" | "OOS" | "REC";
 export type StrategyStatus = "validated" | "research" | "failed";
 
@@ -140,4 +142,5 @@ export interface DashboardPayload {
   signals: SignalRecord[];
   failed: FailedRecord;
   projections: Projections;
+  calculator: CalculatorData;
 }

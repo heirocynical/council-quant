@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: "#equity", label: "Equity vs SPY" },
   { href: "#drawdowns", label: "Drawdowns" },
   { href: "#projections", label: "2027 Projections" },
+  { href: "#calculator", label: "Calculator" },
   { href: "#failed", label: "Failed strategies" },
   { href: "#signals", label: "Today's signals" },
 ];

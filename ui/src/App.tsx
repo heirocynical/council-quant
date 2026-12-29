@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import rawPayload from "./generated/dashboard.json";
+import { CalculatorSection } from "./components/CalculatorSection";
 import { FailedStrategiesSection } from "./components/FailedStrategiesSection";
 import { Footer } from "./components/Footer";
 import { HeroSection } from "./components/HeroSection";
@@ -71,6 +72,8 @@ export function App() {
           theme={theme}
           onAnnounce={announce}
         />
+
+        <CalculatorSection data={payload.calculator} theme={theme} onAnnounce={announce} />
 
         <FailedStrategiesSection
           failed={payload.failed}
