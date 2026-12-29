@@ -24,9 +24,10 @@ select. Everything is research only, not financial advice.
 4. **Equity curves vs SPY:** Recharts interactive SVG chart of weekly net-of-cost equity curves for all manifest strategies and SPY, with Out-of-sample (2020+), Common window (2015+) and Full history range toggles, Log / Linear scale, series toggles, shaded OOS band, keyboard date scrubbing, live summary, and accessible data table.
 5. **Drawdowns:** Recharts area/line drawdown chart (using weekly worst daily drawdown drawdown_min), range and series toggles, keyboard date scrubbing, live summary, and max-drawdown trough cards relative to SPY.
 6. **2027 Projections:** hypothetical profit table and monthly profit chart from results/projections_2027.json, with risk disclosures.
-7. **Failed strategies:** honest record from results/failed_strategies.json grouped by researcher and council round, showing verdict/status badges, reported metrics, failure reasons, and researcher notes.
-8. **Today's signals:** latest target weights from results/signals.json with as-of date, next scheduled rebalance date, schedule note, regime, current holdings vs target diff, and top-ranked scores.
-9. **Footer:** prominent research-only / not-financial-advice disclaimer and build metadata.
+7. **Project your own earnings:** interactive calculator from strategy out-of-sample results, preset historical assets or custom assumptions, with seeded client-side Monte Carlo.
+8. **Failed strategies:** honest record from results/failed_strategies.json grouped by researcher and council round, showing verdict/status badges, reported metrics, failure reasons, and researcher notes.
+9. **Today's signals:** latest target weights from results/signals.json with as-of date, next scheduled rebalance date, schedule note, regime, current holdings vs target diff, and top-ranked scores.
+10. **Footer:** prominent research-only / not-financial-advice disclaimer and build metadata.
 
 ## Data contract
 All input passes through load_dashboard_data(args) in ui/build.py, reading the committed files
@@ -35,6 +36,7 @@ documented in results/SCHEMA.md:
 - results/dashboard.json: weekly equity, drawdown, and weekly-worst drawdown (drawdown_min) series.
 - results/failed_strategies.json: structured failed/unvalidated strategy sections and notes.
 - results/signals.json: latest research signals, as-of date, next scheduled rebalance, and schedule notes.
+- results/asset_presets.json: historical statistics for calculator preset assets. Strategy volatility comes from results/reproduction_yfinance.json and results/reproduction_poseidon_hades.json.
 - results/projections_2027.json: hypothetical 2027 projections and contribution scenarios.
 
 Returns, drawdowns and rates are fractions (0.12 = 12%). Dates are ISO YYYY-MM-DD.

@@ -119,3 +119,12 @@ Each strategy record contains `key, label, benchmark, oos_start, oos_end, oos_ca
 `lump_sum` and `contributions` each contain `initial, total_deposited, final_value, profit` and a `monthly`
 array starting before January and ending in December. Profit is the value minus all money deposited,
 including the initial amount.
+
+## `results/asset_presets.json`
+
+Written by `make asset-presets` (`python scripts/make_asset_presets.py`) from yfinance adjusted closing prices.
+Contains `schema_version`, `data_source`, `price_basis`, inclusive `requested_start` and `requested_end`,
+`disclaimer`, and 14 `assets`. Each asset records `ticker`, `label`, actual `start` and `end`, `n_observations`,
+`periods_per_year`, `cagr`, `ann_vol` and `max_drawdown`, with rates stored as fractions.
+The dashboard combines these with out-of-sample strategy metrics from `manifest.json` and matching
+out-of-sample volatility from `reproduction_yfinance.json` and `reproduction_poseidon_hades.json`.

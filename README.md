@@ -56,6 +56,7 @@ make reproduce     # re-run S4 and S8, write results/reproduction_yfinance.json 
 make charts        # results/figures/*.png
 make table         # results/results_table.md
 make signals       # latest model picks for all four strategies -> results/signals.json
+make asset-presets # historical asset statistics -> results/asset_presets.json
 make projections   # hypothetical 2027 projections -> results/projections_2027.json
 make dashboard     # reproduce Poseidon/Hades and regenerate dashboard data (offline)
 ```
@@ -191,6 +192,32 @@ Research only, not financial advice.
 Generated from [results/manifest.json](results/manifest.json) into
 [results/projections_2027.json](results/projections_2027.json) by `make projections`.
 
+## Earnings calculator
+
+The dashboard's **Project your own earnings** panel accepts a starting amount, optional weekly or monthly
+contributions, and a horizon from 1 month to 10 years. Choose one of the four council strategies, the SPY
+benchmark, 14 popular assets, or a custom asset with your own annual return, volatility and worst drawdown.
+It shows the final value, total deposits, profit or loss above deposits, the 10th, 50th and 90th percentiles
+from 1,000 seeded lognormal simulations, the probability of losing money, drawdown impact and a fan chart.
+Everything runs in the browser without external requests.
+
+Contributions are added at the end of each week or month (52 weeks per year). The simulation uses the CAGR
+as the median price growth. The worst-drawdown figures apply the selected drawdown to the starting balance
+and, separately, to the expected final value. Taxes, inflation and additional fees are excluded.
+
+Preset statistics come from adjusted closing prices downloaded with yfinance for **2016-12-28 to 2026-12-28**;
+ETH-USD starts on 2017-11-09, when its data becomes available. Volatility uses 252 periods per year, or 365
+for cryptocurrencies. Council strategies and the separate SPY benchmark use their out-of-sample periods.
+
+```bash
+make asset-presets    # download or reuse cached prices and write results/asset_presets.json
+```
+
+Use `python scripts/make_asset_presets.py --offline` to regenerate from the cache only.
+
+These projections are hypothetical, based on past data, and are not a promise. The preset assets are mostly
+survivorship-biased winners. Research only, not financial advice.
+
 ## Dashboard data
 
 The dashboard reads generated files in `results/`. Their fields are documented in
@@ -203,8 +230,9 @@ The dashboard reads generated files in `results/`. Their fields are documented i
 | [results/failed_strategies.json](results/failed_strategies.json) | Rejected and marginal strategies, parsed from their write-up |
 | [results/signals.json](results/signals.json) | Latest research signals and rebalancing schedules |
 | [results/projections_2027.json](results/projections_2027.json) | Hypothetical 2027 profit scenarios for the four strategies and SPY |
+| [results/asset_presets.json](results/asset_presets.json) | Historical statistics for the earnings calculator's preset assets |
 
-`make dashboard` regenerates these files from cached data.
+`make dashboard` regenerates most of these files from cached data. Regenerate `results/asset_presets.json` separately with `make asset-presets`.
 
 ## Tests
 
