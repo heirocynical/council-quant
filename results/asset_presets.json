@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "data_source": "yfinance",
+  "price_basis": "adjusted close",
+  "requested_start": "2016-12-28",
+  "requested_end": "2026-12-28",
+  "disclaimer": "Hypothetical statistics from past data, not a promise. Preset assets are mostly well-known survivorship-biased winners. Research only, not financial advice.",
+  "assets": [
+    {
+      "ticker": "SPY",
+      "label": "SPY - S&P 500 ETF",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.144158,
+      "ann_vol": 0.182353,
+      "max_drawdown": -0.337172
+    },
+    {
+      "ticker": "QQQ",
+      "label": "QQQ - Nasdaq-100 ETF",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.197268,
+      "ann_vol": 0.230931,
+      "max_drawdown": -0.351187
+    },
+    {
+      "ticker": "VOO",
+      "label": "VOO - Vanguard S&P 500 ETF",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.144896,
+      "ann_vol": 0.18288,
+      "max_drawdown": -0.33993
+    },
+    {
+      "ticker": "DIA",
+      "label": "DIA - Dow Jones ETF",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.118999,
+      "ann_vol": 0.177433,
+      "max_drawdown": -0.366961
+    },
+    {
+      "ticker": "IWM",
+      "label": "IWM - Russell 2000 ETF",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.083948,
+      "ann_vol": 0.231309,
+      "max_drawdown": -0.411333
+    },
+    {
+      "ticker": "AAPL",
+      "label": "AAPL - Apple",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.290619,
+      "ann_vol": 0.292234,
+      "max_drawdown": -0.385159
+    },
+    {
+      "ticker": "MSFT",
+      "label": "MSFT - Microsoft",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.234991,
+      "ann_vol": 0.280878,
+      "max_drawdown": -0.371485
+    },
+    {
+      "ticker": "NVDA",
+      "label": "NVDA - NVIDIA",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.487284,
+      "ann_vol": 0.507289,
+      "max_drawdown": -0.663351
+    },
+    {
+      "ticker": "TSLA",
+      "label": "TSLA - Tesla",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.387003,
+      "ann_vol": 0.600208,
+      "max_drawdown": -0.736322
+    },
+    {
+      "ticker": "GLD",
+      "label": "GLD - gold ETF",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.116971,
+      "ann_vol": 0.167946,
+      "max_drawdown": -0.348921
+    },
+    {
+      "ticker": "SLV",
+      "label": "SLV - silver ETF",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2513,
+      "periods_per_year": 252,
+      "cagr": 0.095162,
+      "ann_vol": 0.331035,
+      "max_drawdown": -0.651136
+    },
+    {
+      "ticker": "BTC-USD",
+      "label": "BTC-USD - Bitcoin",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 3653,
+      "periods_per_year": 365,
+      "cagr": 0.479348,
+      "ann_vol": 0.672909,
+      "max_drawdown": -0.83399
+    },
+    {
+      "ticker": "ETH-USD",
+      "label": "ETH-USD - Ethereum",
+      "start": "2017-11-09",
+      "end": "2026-12-28",
+      "n_observations": 3337,
+      "periods_per_year": 365,
+      "cagr": 0.190103,
+      "ann_vol": 0.837243,
+      "max_drawdown": -0.939625
+    },
+    {
+      "ticker": "EURUSD=X",
+      "label": "EURUSD=X - euro in US dollars",
+      "start": "2016-12-28",
+      "end": "2026-12-28",
+      "n_observations": 2600,
+      "periods_per_year": 252,
+      "cagr": 0.002234,
+      "ann_vol": 0.070881,
+      "max_drawdown": -0.232919
+    }
+  ]
+}
