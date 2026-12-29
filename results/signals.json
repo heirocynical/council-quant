@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-28",
+  "disclaimer": "Research only - not investment advice. No orders are placed.",
+  "signals": [
+    {
+      "strategy": "s4",
+      "signal_date": "2026-12-28",
+      "regime": "BULL (SPY > SMA200)",
+      "spy_close": 738.5800170898438,
+      "spy_sma200": 733.2488235473633,
+      "weights": {
+        "REGN": 0.2,
+        "MA": 0.2,
+        "DIS": 0.2,
+        "TMO": 0.2,
+        "V": 0.2
+      },
+      "ranking": [
+        [
+          "REGN",
+          1.2145495915543572
+        ],
+        [
+          "MA",
+          1.0940766218577944
+        ],
+        [
+          "DIS",
+          1.0818012218937942
+        ],
+        [
+          "TMO",
+          1.0350423017253285
+        ],
+        [
+          "V",
+          1.0227847933719272
+        ],
+        [
+          "PG",
+          0.9631036398663737
+        ],
+        [
+          "AMGN",
+          0.9192036040618804
+        ],
+        [
+          "ACN",
+          0.8334177588154831
+        ],
+        [
+          "KO",
+          0.8051066158578639
+        ],
+        [
+          "AAPL",
+          0.7624892873223583
+        ]
+      ],
+      "last_scheduled_rebalance": "2026-12-02",
+      "held_since_last_rebalance": {
+        "ABBV": 0.2,
+        "MDT": 0.2,
+        "MA": 0.2,
+        "TMO": 0.2,
+        "V": 0.2
+      },
+      "next_scheduled_rebalance": "2027-01-04",
+      "is_scheduled_rebalance_signal": false,
+      "display_name": "S4 Multi-Factor Equity Model",
+      "schedule_note": "Next 21-trading-day rebalance is 4 sessions after 2026-12-28, projected as 2027-01-04 (weekends and NYSE holidays skipped). The weights that trade then are set by the close of the session before that open, not necessarily by this close."
+    },
+    {
+      "strategy": "s8",
+      "signal_date": "2026-12-28",
+      "weights": {
+        "SMH": 1.0
+      },
+      "ranking": [
+        [
+          "SMH",
+          0.515424971255468
+        ],
+        [
+          "GLD",
+          0.4747052294381778
+        ],
+        [
+          "XLE",
+          0.46413946352360586
+        ],
+        [
+          "XLK",
+          0.4600797941434249
+        ],
+        [
+          "XLY",
+          0.458535555688549
+        ],
+        [
+          "XLI",
+          0.44938426842528845
+        ],
+        [
+          "SPY",
+          0.4436572851761857
+        ],
+        [
+          "QQQ",
+          0.43489309058024705
+        ],
+        [
+          "IWM",
+          0.4320752827010426
+        ],
+        [
+          "XLB",
+          0.4149355808162811
+        ],
+        [
+          "DIA",
+          0.4062174107134223
+        ],
+        [
+          "TLT",
+          0.4037692018787229
+        ],
+        [
+          "XLV",
+          0.39383498303683456
+        ],
+        [
+          "XLF",
+          0.3669392970326562
+        ],
+        [
+          "XLU",
+          0.3591895973168677
+        ],
+        [
+          "XLP",
+          0.3591895973168677
+        ]
+      ],
+      "last_scheduled_rebalance": "2026-12-02",
+      "held_since_last_rebalance": {
+        "GLD": 1.0
+      },
+      "next_scheduled_rebalance": "2027-01-04",
+      "is_scheduled_rebalance_signal": false,
+      "display_name": "S8 Walk-Forward LightGBM ETF Classifier",
+      "schedule_note": "Next 21-trading-day rebalance is 4 sessions after 2026-12-28, projected as 2027-01-04 (weekends and NYSE holidays skipped). The weights that trade then are set by the close of the session before that open, not necessarily by this close."
+    },
+    {
+      "strategy": "poseidon_s3",
+      "display_name": "Poseidon S3 Sector ETF Dual Momentum",
+      "signal_date": "2026-12-28",
+      "weights": {
+        "XLE": 0.3333333333333333,
+        "XLV": 0.3333333333333333,
+        "XLP": 0.3333333333333333
+      },
+      "last_scheduled_rebalance": "2026-12-01",
+      "held_since_last_rebalance": {
+        "XLE": 0.3333333333333333,
+        "XLP": 0.3333333333333333,
+        "XLV": 0.3333333333333333
+      },
+      "next_scheduled_rebalance": "2027-01-04",
+      "is_scheduled_rebalance_signal": false,
+      "schedule_note": "This close is not a month-end signal. The next execution uses the 2026-12-31 close and trades at the 2027-01-04 open.",
+      "shy_score": 0.012580033067297899,
+      "ranking": [
+        [
+          "XLE",
+          0.20961996996248078
+        ],
+        [
+          "XLV",
+          0.1278157469719091
+        ],
+        [
+          "XLP",
+          0.11631741198167767
+        ],
+        [
+          "XLU",
+          0.04419081428492644
+        ],
+        [
+          "XLB",
+          0.041499467287075764
+        ],
+        [
+          "XLF",
+          0.03587217804737156
+        ],
+        [
+          "XLY",
+          0.027064995531816405
+        ],
+        [
+          "XLI",
+          0.010595454428010057
+        ],
+        [
+          "XLK",
+          -0.02793429865266687
+        ]
+      ]
+    },
+    {
+      "strategy": "hades_lowvol",
+      "display_name": "Hades Low-Vol + Trend ETF Rotation",
+      "signal_date": "2026-12-28",
+      "weights": {
+        "XLU": 0.2879209351196304,
+        "XLP": 0.24275800119314891,
+        "XLF": 0.2426161588591394,
+        "XLV": 0.22670490482808137
+      },
+      "last_scheduled_rebalance": "2026-12-01",
+      "held_since_last_rebalance": {
+        "XLP": 0.24295124996272974,
+        "XLV": 0.22662999995201719,
+        "SHY": 0.28623253214514455,
+        "XLF": 0.24418621794010859
+      },
+      "next_scheduled_rebalance": "2027-01-04",
+      "is_scheduled_rebalance_signal": false,
+      "schedule_note": "This close is not a month-end signal. The next execution uses the 2026-12-31 close and trades at the 2027-01-04 open.",
+      "vol63": {
+        "XLU": 0.15484781372317283,
+        "XLP": 0.18365585113272262,
+        "XLF": 0.18376322310127438,
+        "XLV": 0.19666062082871952,
+        "XLB": 0.21034612629107396,
+        "IWM": 0.21980744005548264,
+        "SPY": 0.2210216370301844,
+        "XLY": 0.23047968869674418,
+        "XLI": 0.23340796498409305,
+        "GLD": 0.25898011728677733,
+        "XLE": 0.26747640454842836,
+        "QQQ": 0.3345499430670992,
+        "XLK": 0.4286402044578727
+      }
+    }
+  ]
+}
