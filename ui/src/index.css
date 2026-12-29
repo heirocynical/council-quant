@@ -248,3 +248,20 @@ main:focus {
     border-color: CanvasText !important;
   }
 }
+
+/* Skip-to-content link: off-screen until keyboard focused */
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: 12px;
+  z-index: 200;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #06141a;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus-visible {
+  left: 12px;
+}
