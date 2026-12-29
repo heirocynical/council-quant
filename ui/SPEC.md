@@ -15,7 +15,7 @@ select. Everything is research only, not financial advice.
 - **Build & UI:** Vite 8, React 19, TypeScript (strict), Tailwind CSS v4.
 - **Data & Charts:** TanStack Table v8 (headless sortable leaderboard), Recharts v3 (SVG equity & drawdown charts), Lucide React (tree-shaken icons).
 - **Quality & Testing:** Oxlint, TypeScript (`tsc -b`), Vitest (unit tests), Playwright (browser smoke test), Ruff (Python scripts).
-- **Data pipeline:** Python `ui/build.py` keeps the single `load_dashboard_data(args)` interface and exports typed JSON to `ui/src/data/dashboard.json`.
+- **Data pipeline:** Python `ui/build.py` keeps the single `load_dashboard_data(args)` interface and exports typed JSON to `ui/src/generated/dashboard.json`.
 
 ## Sections
 1. **Top bar:** brand mark, sticky section navigation (accessible at all viewport widths), and `Research only` badge.
@@ -29,7 +29,7 @@ select. Everything is research only, not financial advice.
 
 ## Data contract
 All input passes through `load_dashboard_data(args)` in `ui/build.py`, returning one validated
-`DashboardData` object. `build.py` serializes the compact payload to `ui/src/data/dashboard.json`,
+`DashboardData` object. `build.py` serializes the compact payload to `ui/src/generated/dashboard.json`,
 matching the TypeScript contract in `ui/src/types/dashboard.ts`.
 
 - **Current sources:** `results/reproduction_<label>.json`, `results/series/<id>_<label>[_drift].csv`, `python -m council_quant.signals --json --offline`, and `ui/failed_strategies.md`.

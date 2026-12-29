@@ -3,8 +3,8 @@
 
 Reads only files under ``results/`` (reproduction JSON and daily return series), the
 signals CLI (``python -m council_quant.signals --json``) and the vendored
-failed-strategy record in ``ui/failed_strategies.md``. Writes a single
-self-contained ``ui/site/index.html`` that works when opened from disk.
+failed-strategy record in ``ui/failed_strategies.md``. Exports typed JSON to
+``ui/src/generated/dashboard.json`` and builds the React + TypeScript app into ``ui/dist/``.
 
     /workspace/quant-env/bin/python ui/build.py                 # build
     /workspace/quant-env/bin/python ui/build.py --screenshots   # build + capture previews
@@ -24,7 +24,8 @@ from pathlib import Path
 
 UI_DIR = Path(__file__).resolve().parent
 ROOT = UI_DIR.parent
-SITE = UI_DIR / "site" / "index.html"
+DATA_OUT = UI_DIR / "src" / "generated" / "dashboard.json"
+DIST_DIR = UI_DIR / "dist"
 PREVIEW_DIR = Path("/workspace/council-quant-preview")
 
 DISPLAY_NAMES = {
@@ -416,12 +417,13 @@ def compact_payload(payload: dict) -> dict:
     return {**payload, "curves": {"dates": dates, "equity": unique, "series": curves}}
 
 
-def render(payload: dict) -> str:
-    template = (UI_DIR / "template.html").read_text()
-    css = (UI_DIR / "styles.css").read_text()
-    js = (UI_DIR / "app.js").read_text()
-    data = json.dumps(compact_payload(payload), separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
-    return template.replace("/*__CSS__*/", css).replace("/*__JS__*/", js).replace("/*__DATA__*/null", data)
+def write_data_json(payload: dict, out: Path) -> None:
+    """Write the compact dashboard JSON matching ui/src/types/dashboard.ts."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(compact_payload(payload), separators=(",", ":"), allow_nan=False)
+    tmp = out.with_suffix(".json.tmp")
+    tmp.write_text(text)
+    tmp.replace(out)
 
 
 def main() -> int:
@@ -432,7 +434,8 @@ def main() -> int:
     ap.add_argument("--signals-json", default=None, help="saved signals JSON instead of running the CLI")
     ap.add_argument("--no-signals", action="store_true", help="skip the signals CLI; use latest_signal in results")
     ap.add_argument("--python", default=sys.executable, help="interpreter used to run the signals CLI")
-    ap.add_argument("--out", default=str(SITE), help="output HTML path")
+    ap.add_argument("--data-out", default=str(DATA_OUT), help="output typed JSON path (default ui/src/generated/dashboard.json)")
+    ap.add_argument("--data-only", action="store_true", help="only export dashboard JSON; skip npm run build")
     ap.add_argument("--screenshots", action="store_true", help="after building, capture previews with ui/capture.py")
     ap.add_argument("--preview-dir", default=str(PREVIEW_DIR), help="where --screenshots writes dashboard-*.png")
     args = ap.parse_args()
@@ -442,16 +445,25 @@ def main() -> int:
     except DataError as exc:
         log(f"ERROR: {exc}")
         return 1
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render(payload))
-    log(f"wrote {out} ({out.stat().st_size / 1024:.0f} KB): label={payload['meta']['label']}, "
+
+    data_out = Path(args.data_out)
+    write_data_json(payload, data_out)
+    log(
+        f"wrote {data_out} ({data_out.stat().st_size / 1024:.0f} KB): label={payload['meta']['label']}, "
         f"{len(payload['strategies'])} strategies, {len(payload['curves']['fixed'])} chart series, "
         f"{len(payload['signals'])} signals ({payload['meta']['signal_source']}), "
-        f"{payload['meta']['n_failed']} failed-strategy rows")
+        f"{payload['meta']['n_failed']} failed-strategy rows"
+    )
+
+    if not args.data_only:
+        build = subprocess.run(["npm", "run", "build"], cwd=UI_DIR)
+        if build.returncode != 0:
+            return build.returncode
+
     if args.screenshots:
-        cap = subprocess.run([sys.executable, str(UI_DIR / "capture.py"), "--site", str(out),
-                              "--out", args.preview_dir])
+        cap = subprocess.run(
+            [sys.executable, str(UI_DIR / "capture.py"), "--dist", str(DIST_DIR), "--out", args.preview_dir]
+        )
         return cap.returncode
     return 0
 
