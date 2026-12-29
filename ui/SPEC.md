@@ -59,3 +59,25 @@ Invalid required input raises DataError and exits non-zero without overwriting t
 - Never include account numbers, balances, credentials, broker code or order code.
 - ui/node_modules/ and ui/dist/ are gitignored; ui/package-lock.json is committed.
 - Non-goals: live market feeds, backend server, authentication, order placement, running backtests in the browser.
+
+## HTML & CSS Craft and Styling Architecture
+
+### Why Tailwind CSS v4 + Semantic CSS Custom-Property Tokens
+
+We paired **Tailwind CSS v4** (for layout, spacing, responsive breakpoints, and flex/grid composition) with a **plain-CSS design-token layer** in `src/index.css` (`:root` / `[data-theme="light"]` custom properties, `@container` queries, fluid `clamp()` typography, `prefers-reduced-motion`, `forced-colors`, and `:focus-visible` rules):
+
+- **Why not Tailwind utilities alone?** Dark/light theme switching without duplicating `dark:` utilities across every component, CSS `@container` queries on cards and chart frames, and high-contrast `forced-colors` rules are cleaner and easier to audit as semantic CSS tokens (`--bg`, `--card`, `--text`, `--muted`, `--accent`, `--good`, `--bad`, `--research`).
+- **Why not plain CSS alone?** Tailwind v4 compiles to `5.68 KiB` gzipped while keeping grid/flexbox layout, spacing, and responsive breakpoints consistent without a large hand-maintained stylesheet.
+
+### Techniques Applied
+
+- **Semantic HTML5 landmarks & heading hierarchy:** `<header>`, `<nav aria-label="Sections">`, `<main id="main" tabIndex={-1}>`, `<section aria-labelledby>`, `<article>`, `<footer>`, skip link, single `<h1>`, strict `h1 -> h2 -> h3` order.
+- **Design tokens:** color, surface, border, status, spacing (`--space-section`), radius (`--radius-sm/md/lg`), and fluid type scale (`--text-hero`, `--text-section`, `--text-lede` via `clamp()`).
+- **Container queries:** `container-type: inline-size` (`.cq-container`) adapts snapshot stat rows (`.cq-stat-head`, `.cq-stat-metrics`), chart frame heights (`.cq-chart-frame`), and drawdown trough cards (`.cq-dd-grid`) to each card's own width.
+- **Dark & light themes with zero FOUC:** inline pre-paint script in `index.html` resolves `localStorage["cq-theme"]` or `prefers-color-scheme`, sets `data-theme` before first paint, and `useTheme()` + `seriesColorForTheme()` keep both UI and Recharts series at WCAG AA contrast in both themes.
+- **Accessibility & responsiveness:** visible `:focus-visible` outlines, `prefers-reduced-motion: reduce`, `forced-colors: active`, keyboard chart date scrubbing with `aria-live="polite"`, and zero horizontal overflow verified down to `320px`.
+
+### Measured Production Bundle (gzipped)
+
+- Code-only JS + CSS: **228.2 KiB** (`index.css` 5.68 KiB, `table.js` 16.89 KiB, `charts.js` 130.68 KiB, `index.js` excl. data 80.7 KiB) — within the `<= 250 KB` budget.
+- Embedded `dashboard.json` (168 KB raw): **44.3 KiB** gzipped; total build assets **272.6 KiB** gzipped.

@@ -184,7 +184,7 @@ export function LeaderboardSection({
         cell: (info) => formatInt(info.getValue()),
       }),
       columnHelper.accessor("win_rate", {
-        header: "Win rate",
+        header: "Win %",
         sortUndefined: "last",
         meta: { numeric: true },
         cell: (info) => formatPct(info.getValue(), 1),
@@ -247,7 +247,7 @@ export function LeaderboardSection({
             role="region"
             aria-label="Leaderboard table, scrollable"
           >
-            <table className="cq-tbl w-full border-collapse text-[13.5px]">
+            <table className="cq-tbl w-full border-collapse text-[13px]">
               <caption className="sr-only">
                 Strategy performance metrics compared with SPY buy-and-hold
               </caption>
@@ -272,7 +272,7 @@ export function LeaderboardSection({
                           scope="col"
                           aria-sort={ariaSort}
                           title={metaCol?.title}
-                          className={`px-2.5 py-2.5 text-[11.5px] font-semibold tracking-[0.03em] uppercase whitespace-nowrap ${
+                          className={`px-2 py-2.5 text-[11px] font-semibold tracking-[0.03em] uppercase whitespace-nowrap ${
                             isNum ? "text-right" : "text-left"
                           }`}
                         >
@@ -326,7 +326,7 @@ export function LeaderboardSection({
                           <th
                             key={cell.id}
                             scope="row"
-                            className="px-2.5 py-3 text-left font-normal whitespace-nowrap"
+                            className="px-2 py-2.5 text-left font-normal whitespace-nowrap"
                           >
                             {content}
                           </th>
@@ -335,7 +335,7 @@ export function LeaderboardSection({
                       return (
                         <td
                           key={cell.id}
-                          className={`px-2.5 py-3 whitespace-nowrap ${
+                          className={`px-2 py-2.5 whitespace-nowrap ${
                             isNum ? "font-mono-num text-right" : "text-left"
                           }`}
                           style={{ color: "var(--text)" }}
