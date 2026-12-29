@@ -65,8 +65,16 @@ class CDP:
             msg = json.loads(await self.ws.recv())
             if msg.get("method") == "Runtime.exceptionThrown":
                 self.errors.append(json.dumps(msg["params"])[:500])
-            if msg.get("method") == "Runtime.consoleAPICalled" and msg["params"].get("type") == "error":
+            if msg.get("method") == "Runtime.consoleAPICalled" and msg["params"].get("type") in ("error", "warning"):
                 self.errors.append(json.dumps(msg["params"].get("args"))[:500])
+            if msg.get("method") == "Log.entryAdded" and msg["params"]["entry"].get("level") in ("error", "warning"):
+                self.errors.append(json.dumps(msg["params"]["entry"])[:500])
+            if msg.get("method") == "Network.loadingFailed":
+                self.errors.append("network: " + json.dumps(msg["params"])[:500])
+            if msg.get("method") == "Network.requestWillBeSent":
+                requested = msg["params"]["request"]["url"]
+                if requested.startswith(("http://", "https://")):
+                    self.errors.append("unexpected external request: " + requested)
             if msg.get("id") == mid:
                 if "error" in msg:
                     raise RuntimeError(f"{method}: {msg['error']}")
@@ -74,6 +82,8 @@ class CDP:
 
     async def js(self, expr: str):
         r = await self.call("Runtime.evaluate", expression=expr, returnByValue=True, awaitPromise=True)
+        if "exceptionDetails" in r:
+            raise RuntimeError(f"browser evaluation failed: {r['exceptionDetails']}")
         return r.get("result", {}).get("value")
 
 
@@ -118,15 +128,23 @@ async def run(site: Path, out: Path, scale: float) -> int:
             cdp = CDP(ws)
             await cdp.call("Page.enable")
             await cdp.call("Runtime.enable")
+            await cdp.call("Log.enable")
+            await cdp.call("Network.enable")
             url = site.resolve().as_uri()
 
             async def load(w: int, h: int) -> None:
                 await viewport(cdp, w, h, scale)
+                await cdp.call("Page.navigate", url="about:blank")
                 await cdp.call("Page.navigate", url=url)
                 for _ in range(100):
                     if await cdp.js("window.__dashboardReady === true"):
                         break
                     await asyncio.sleep(0.1)
+                else:
+                    raise RuntimeError(f"dashboard did not initialize at {w}px width")
+                overflow = await cdp.js("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                if overflow > 0:
+                    cdp.errors.append(f"horizontal overflow of {overflow}px at {w}px width")
                 await cdp.js("document.fonts && document.fonts.ready")
                 await asyncio.sleep(0.4)
 
@@ -134,9 +152,8 @@ async def run(site: Path, out: Path, scale: float) -> int:
             await load(1440, 900)
             for sid, fname in SECTIONS:
                 rect = await cdp.js(
-                    "(() => { const s = document.getElementById(%s); const r = s.getBoundingClientRect();"
-                    " return {x: 0, y: r.top + window.scrollY, w: document.documentElement.clientWidth, h: r.height}; })()"
-                    % json.dumps(sid))
+                    "(() => { const s = document.getElementById(" + json.dumps(sid) + "); const r = s.getBoundingClientRect();"
+                    " return {x: 0, y: r.top + window.scrollY, w: document.documentElement.clientWidth, h: r.height}; })()")
                 top = 0 if sid == "overview" else max(0, rect["y"] - 12)
                 await shoot(cdp, out / fname, {"x": 0, "y": top, "width": rect["w"],
                                                "height": rect["h"] + (rect["y"] - top) + 24, "scale": 1})
