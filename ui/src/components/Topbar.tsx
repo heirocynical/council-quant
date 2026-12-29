@@ -63,7 +63,7 @@ export function Topbar({
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="block rounded-lg px-2.5 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition-colors hover:bg-[var(--card-elevated)] hover:text-[var(--text)]"
+                  className="block rounded-lg px-2.5 py-1.5 text-sm xl:px-1 font-medium whitespace-nowrap no-underline transition-colors hover:bg-[var(--card-elevated)] hover:text-[var(--text)]"
                   style={{ color: "var(--muted)" }}
                 >
                   {item.label}
