@@ -6,6 +6,7 @@ Outputs:
     results/manifest.json           strategy catalog, status and metrics
     results/failed_strategies.json  parsed from strategies/failed/README.md
     results/signals.json            latest signals (via the signals CLI)
+    results/projections_2027.json   hypothetical 2027 projections
 
     python scripts/make_dashboard.py --offline
 """
@@ -22,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 from council_quant.dashboard import SCHEMA_VERSION, chart_points, dump_json, load_failed_catalog  # noqa: E402
 from council_quant.data import CachedLoader  # noqa: E402
 from council_quant.evaluation import run_all  # noqa: E402
+from council_quant.projections import write_projections  # noqa: E402
 from council_quant.seeds import set_seeds  # noqa: E402
 from council_quant.signals import main as signals_main  # noqa: E402
 from council_quant.strategies.hades_lowvol_etf import HadesLowVol  # noqa: E402
@@ -172,6 +174,7 @@ def main() -> int:
         "strategies": strategies,
     }
     dump_json(outdir / "manifest.json", manifest)
+    write_projections(manifest, outdir / "projections_2027.json")
 
     argv = ["--end", "2026-12-28", "--out", str(outdir / "signals.json")]
     if a.offline:

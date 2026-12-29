@@ -1,7 +1,7 @@
 PY ?= /workspace/quant-env/bin/python
 export PYTHONPATH := $(CURDIR)
 
-.PHONY: data data-snapshot test reproduce charts table signals dashboard lint all
+.PHONY: data data-snapshot test reproduce charts table signals dashboard projections lint all
 
 data:            ## download prices from yfinance into the local cache
 	$(PY) scripts/download_data.py
@@ -27,6 +27,9 @@ signals:
 dashboard:      ## write dashboard series, manifest, failed-strategy JSON and signals
 	$(PY) scripts/reproduce_poseidon_hades.py --offline
 	$(PY) scripts/make_dashboard.py --offline
+
+projections:    ## hypothetical 2027 projections from out-of-sample results
+	$(PY) -m council_quant.projections
 
 lint:
 	$(PY) -m ruff check .

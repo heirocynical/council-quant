@@ -1,0 +1,934 @@
+{
+  "schema_version": 1,
+  "year": 2027,
+  "source": "results/manifest.json",
+  "data_source": "yfinance",
+  "assumptions": {
+    "months": 12,
+    "lump_sum": 1000.0,
+    "initial": 40.0,
+    "weekly_contribution": 75.0,
+    "weeks": 52,
+    "annual_contributions": 3900.0,
+    "monthly_contribution": 325.0,
+    "contribution_timing": "end of each month"
+  },
+  "disclaimer": "These are hypothetical averages from past out-of-sample results, not promises. A bad year can lose money. Research only, not financial advice.",
+  "strategies": [
+    {
+      "key": "poseidon_s3",
+      "label": "Poseidon S3 sector momentum",
+      "benchmark": false,
+      "oos_start": "2018-01-02",
+      "oos_end": "2026-12-28",
+      "oos_cagr": 0.113855,
+      "monthly_rate": 0.00902607,
+      "oos_max_drawdown": -0.253407,
+      "lump_sum": {
+        "initial": 1000.0,
+        "total_deposited": 1000.0,
+        "final_value": 1113.85,
+        "profit": 113.85,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 1000.0,
+            "deposited": 1000.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 1009.03,
+            "deposited": 1000.0,
+            "profit": 9.03
+          },
+          {
+            "month": "Feb",
+            "value": 1018.13,
+            "deposited": 1000.0,
+            "profit": 18.13
+          },
+          {
+            "month": "Mar",
+            "value": 1027.32,
+            "deposited": 1000.0,
+            "profit": 27.32
+          },
+          {
+            "month": "Apr",
+            "value": 1036.6,
+            "deposited": 1000.0,
+            "profit": 36.6
+          },
+          {
+            "month": "May",
+            "value": 1045.95,
+            "deposited": 1000.0,
+            "profit": 45.95
+          },
+          {
+            "month": "Jun",
+            "value": 1055.39,
+            "deposited": 1000.0,
+            "profit": 55.39
+          },
+          {
+            "month": "Jul",
+            "value": 1064.92,
+            "deposited": 1000.0,
+            "profit": 64.92
+          },
+          {
+            "month": "Aug",
+            "value": 1074.53,
+            "deposited": 1000.0,
+            "profit": 74.53
+          },
+          {
+            "month": "Sep",
+            "value": 1084.23,
+            "deposited": 1000.0,
+            "profit": 84.23
+          },
+          {
+            "month": "Oct",
+            "value": 1094.02,
+            "deposited": 1000.0,
+            "profit": 94.02
+          },
+          {
+            "month": "Nov",
+            "value": 1103.89,
+            "deposited": 1000.0,
+            "profit": 103.89
+          },
+          {
+            "month": "Dec",
+            "value": 1113.85,
+            "deposited": 1000.0,
+            "profit": 113.85
+          }
+        ]
+      },
+      "contributions": {
+        "initial": 40.0,
+        "total_deposited": 3940.0,
+        "final_value": 4144.11,
+        "profit": 204.11,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 40.0,
+            "deposited": 40.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 365.36,
+            "deposited": 365.0,
+            "profit": 0.36
+          },
+          {
+            "month": "Feb",
+            "value": 693.66,
+            "deposited": 690.0,
+            "profit": 3.66
+          },
+          {
+            "month": "Mar",
+            "value": 1024.92,
+            "deposited": 1015.0,
+            "profit": 9.92
+          },
+          {
+            "month": "Apr",
+            "value": 1359.17,
+            "deposited": 1340.0,
+            "profit": 19.17
+          },
+          {
+            "month": "May",
+            "value": 1696.44,
+            "deposited": 1665.0,
+            "profit": 31.44
+          },
+          {
+            "month": "Jun",
+            "value": 2036.75,
+            "deposited": 1990.0,
+            "profit": 46.75
+          },
+          {
+            "month": "Jul",
+            "value": 2380.13,
+            "deposited": 2315.0,
+            "profit": 65.13
+          },
+          {
+            "month": "Aug",
+            "value": 2726.62,
+            "deposited": 2640.0,
+            "profit": 86.62
+          },
+          {
+            "month": "Sep",
+            "value": 3076.23,
+            "deposited": 2965.0,
+            "profit": 111.23
+          },
+          {
+            "month": "Oct",
+            "value": 3429.0,
+            "deposited": 3290.0,
+            "profit": 139.0
+          },
+          {
+            "month": "Nov",
+            "value": 3784.95,
+            "deposited": 3615.0,
+            "profit": 169.95
+          },
+          {
+            "month": "Dec",
+            "value": 4144.11,
+            "deposited": 3940.0,
+            "profit": 204.11
+          }
+        ]
+      },
+      "worst_drawdown": -253.41
+    },
+    {
+      "key": "s4",
+      "label": "Zeus S4 multi-factor stocks",
+      "benchmark": false,
+      "oos_start": "2020-01-02",
+      "oos_end": "2026-12-28",
+      "oos_cagr": 0.116143,
+      "monthly_rate": 0.00919863,
+      "oos_max_drawdown": -0.28741,
+      "lump_sum": {
+        "initial": 1000.0,
+        "total_deposited": 1000.0,
+        "final_value": 1116.14,
+        "profit": 116.14,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 1000.0,
+            "deposited": 1000.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 1009.2,
+            "deposited": 1000.0,
+            "profit": 9.2
+          },
+          {
+            "month": "Feb",
+            "value": 1018.48,
+            "deposited": 1000.0,
+            "profit": 18.48
+          },
+          {
+            "month": "Mar",
+            "value": 1027.85,
+            "deposited": 1000.0,
+            "profit": 27.85
+          },
+          {
+            "month": "Apr",
+            "value": 1037.31,
+            "deposited": 1000.0,
+            "profit": 37.31
+          },
+          {
+            "month": "May",
+            "value": 1046.85,
+            "deposited": 1000.0,
+            "profit": 46.85
+          },
+          {
+            "month": "Jun",
+            "value": 1056.48,
+            "deposited": 1000.0,
+            "profit": 56.48
+          },
+          {
+            "month": "Jul",
+            "value": 1066.19,
+            "deposited": 1000.0,
+            "profit": 66.19
+          },
+          {
+            "month": "Aug",
+            "value": 1076.0,
+            "deposited": 1000.0,
+            "profit": 76.0
+          },
+          {
+            "month": "Sep",
+            "value": 1085.9,
+            "deposited": 1000.0,
+            "profit": 85.9
+          },
+          {
+            "month": "Oct",
+            "value": 1095.89,
+            "deposited": 1000.0,
+            "profit": 95.89
+          },
+          {
+            "month": "Nov",
+            "value": 1105.97,
+            "deposited": 1000.0,
+            "profit": 105.97
+          },
+          {
+            "month": "Dec",
+            "value": 1116.14,
+            "deposited": 1000.0,
+            "profit": 116.14
+          }
+        ]
+      },
+      "contributions": {
+        "initial": 40.0,
+        "total_deposited": 3940.0,
+        "final_value": 4148.13,
+        "profit": 208.13,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 40.0,
+            "deposited": 40.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 365.37,
+            "deposited": 365.0,
+            "profit": 0.37
+          },
+          {
+            "month": "Feb",
+            "value": 693.73,
+            "deposited": 690.0,
+            "profit": 3.73
+          },
+          {
+            "month": "Mar",
+            "value": 1025.11,
+            "deposited": 1015.0,
+            "profit": 10.11
+          },
+          {
+            "month": "Apr",
+            "value": 1359.54,
+            "deposited": 1340.0,
+            "profit": 19.54
+          },
+          {
+            "month": "May",
+            "value": 1697.05,
+            "deposited": 1665.0,
+            "profit": 32.05
+          },
+          {
+            "month": "Jun",
+            "value": 2037.66,
+            "deposited": 1990.0,
+            "profit": 47.66
+          },
+          {
+            "month": "Jul",
+            "value": 2381.4,
+            "deposited": 2315.0,
+            "profit": 66.4
+          },
+          {
+            "month": "Aug",
+            "value": 2728.31,
+            "deposited": 2640.0,
+            "profit": 88.31
+          },
+          {
+            "month": "Sep",
+            "value": 3078.4,
+            "deposited": 2965.0,
+            "profit": 113.4
+          },
+          {
+            "month": "Oct",
+            "value": 3431.72,
+            "deposited": 3290.0,
+            "profit": 141.72
+          },
+          {
+            "month": "Nov",
+            "value": 3788.29,
+            "deposited": 3615.0,
+            "profit": 173.29
+          },
+          {
+            "month": "Dec",
+            "value": 4148.13,
+            "deposited": 3940.0,
+            "profit": 208.13
+          }
+        ]
+      },
+      "worst_drawdown": -287.41
+    },
+    {
+      "key": "s8",
+      "label": "Zeus S8 machine-learning ETFs",
+      "benchmark": false,
+      "oos_start": "2020-01-02",
+      "oos_end": "2026-12-28",
+      "oos_cagr": 0.117852,
+      "monthly_rate": 0.00932731,
+      "oos_max_drawdown": -0.292233,
+      "lump_sum": {
+        "initial": 1000.0,
+        "total_deposited": 1000.0,
+        "final_value": 1117.85,
+        "profit": 117.85,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 1000.0,
+            "deposited": 1000.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 1009.33,
+            "deposited": 1000.0,
+            "profit": 9.33
+          },
+          {
+            "month": "Feb",
+            "value": 1018.74,
+            "deposited": 1000.0,
+            "profit": 18.74
+          },
+          {
+            "month": "Mar",
+            "value": 1028.24,
+            "deposited": 1000.0,
+            "profit": 28.24
+          },
+          {
+            "month": "Apr",
+            "value": 1037.83,
+            "deposited": 1000.0,
+            "profit": 37.83
+          },
+          {
+            "month": "May",
+            "value": 1047.51,
+            "deposited": 1000.0,
+            "profit": 47.51
+          },
+          {
+            "month": "Jun",
+            "value": 1057.29,
+            "deposited": 1000.0,
+            "profit": 57.29
+          },
+          {
+            "month": "Jul",
+            "value": 1067.15,
+            "deposited": 1000.0,
+            "profit": 67.15
+          },
+          {
+            "month": "Aug",
+            "value": 1077.1,
+            "deposited": 1000.0,
+            "profit": 77.1
+          },
+          {
+            "month": "Sep",
+            "value": 1087.15,
+            "deposited": 1000.0,
+            "profit": 87.15
+          },
+          {
+            "month": "Oct",
+            "value": 1097.29,
+            "deposited": 1000.0,
+            "profit": 97.29
+          },
+          {
+            "month": "Nov",
+            "value": 1107.52,
+            "deposited": 1000.0,
+            "profit": 107.52
+          },
+          {
+            "month": "Dec",
+            "value": 1117.85,
+            "deposited": 1000.0,
+            "profit": 117.85
+          }
+        ]
+      },
+      "contributions": {
+        "initial": 40.0,
+        "total_deposited": 3940.0,
+        "final_value": 4151.14,
+        "profit": 211.14,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 40.0,
+            "deposited": 40.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 365.37,
+            "deposited": 365.0,
+            "profit": 0.37
+          },
+          {
+            "month": "Feb",
+            "value": 693.78,
+            "deposited": 690.0,
+            "profit": 3.78
+          },
+          {
+            "month": "Mar",
+            "value": 1025.25,
+            "deposited": 1015.0,
+            "profit": 10.25
+          },
+          {
+            "month": "Apr",
+            "value": 1359.82,
+            "deposited": 1340.0,
+            "profit": 19.82
+          },
+          {
+            "month": "May",
+            "value": 1697.5,
+            "deposited": 1665.0,
+            "profit": 32.5
+          },
+          {
+            "month": "Jun",
+            "value": 2038.33,
+            "deposited": 1990.0,
+            "profit": 48.33
+          },
+          {
+            "month": "Jul",
+            "value": 2382.34,
+            "deposited": 2315.0,
+            "profit": 67.34
+          },
+          {
+            "month": "Aug",
+            "value": 2729.56,
+            "deposited": 2640.0,
+            "profit": 89.56
+          },
+          {
+            "month": "Sep",
+            "value": 3080.02,
+            "deposited": 2965.0,
+            "profit": 115.02
+          },
+          {
+            "month": "Oct",
+            "value": 3433.75,
+            "deposited": 3290.0,
+            "profit": 143.75
+          },
+          {
+            "month": "Nov",
+            "value": 3790.78,
+            "deposited": 3615.0,
+            "profit": 175.78
+          },
+          {
+            "month": "Dec",
+            "value": 4151.14,
+            "deposited": 3940.0,
+            "profit": 211.14
+          }
+        ]
+      },
+      "worst_drawdown": -292.23
+    },
+    {
+      "key": "hades_lowvol",
+      "label": "Hades low-volatility rotation",
+      "benchmark": false,
+      "oos_start": "2019-01-02",
+      "oos_end": "2026-12-28",
+      "oos_cagr": 0.072984,
+      "monthly_rate": 0.00588756,
+      "oos_max_drawdown": -0.159465,
+      "lump_sum": {
+        "initial": 1000.0,
+        "total_deposited": 1000.0,
+        "final_value": 1072.98,
+        "profit": 72.98,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 1000.0,
+            "deposited": 1000.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 1005.89,
+            "deposited": 1000.0,
+            "profit": 5.89
+          },
+          {
+            "month": "Feb",
+            "value": 1011.81,
+            "deposited": 1000.0,
+            "profit": 11.81
+          },
+          {
+            "month": "Mar",
+            "value": 1017.77,
+            "deposited": 1000.0,
+            "profit": 17.77
+          },
+          {
+            "month": "Apr",
+            "value": 1023.76,
+            "deposited": 1000.0,
+            "profit": 23.76
+          },
+          {
+            "month": "May",
+            "value": 1029.79,
+            "deposited": 1000.0,
+            "profit": 29.79
+          },
+          {
+            "month": "Jun",
+            "value": 1035.85,
+            "deposited": 1000.0,
+            "profit": 35.85
+          },
+          {
+            "month": "Jul",
+            "value": 1041.95,
+            "deposited": 1000.0,
+            "profit": 41.95
+          },
+          {
+            "month": "Aug",
+            "value": 1048.08,
+            "deposited": 1000.0,
+            "profit": 48.08
+          },
+          {
+            "month": "Sep",
+            "value": 1054.25,
+            "deposited": 1000.0,
+            "profit": 54.25
+          },
+          {
+            "month": "Oct",
+            "value": 1060.46,
+            "deposited": 1000.0,
+            "profit": 60.46
+          },
+          {
+            "month": "Nov",
+            "value": 1066.7,
+            "deposited": 1000.0,
+            "profit": 66.7
+          },
+          {
+            "month": "Dec",
+            "value": 1072.98,
+            "deposited": 1000.0,
+            "profit": 72.98
+          }
+        ]
+      },
+      "contributions": {
+        "initial": 40.0,
+        "total_deposited": 3940.0,
+        "final_value": 4071.72,
+        "profit": 131.72,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 40.0,
+            "deposited": 40.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 365.24,
+            "deposited": 365.0,
+            "profit": 0.24
+          },
+          {
+            "month": "Feb",
+            "value": 692.39,
+            "deposited": 690.0,
+            "profit": 2.39
+          },
+          {
+            "month": "Mar",
+            "value": 1021.46,
+            "deposited": 1015.0,
+            "profit": 6.46
+          },
+          {
+            "month": "Apr",
+            "value": 1352.48,
+            "deposited": 1340.0,
+            "profit": 12.48
+          },
+          {
+            "month": "May",
+            "value": 1685.44,
+            "deposited": 1665.0,
+            "profit": 20.44
+          },
+          {
+            "month": "Jun",
+            "value": 2020.36,
+            "deposited": 1990.0,
+            "profit": 30.36
+          },
+          {
+            "month": "Jul",
+            "value": 2357.26,
+            "deposited": 2315.0,
+            "profit": 42.26
+          },
+          {
+            "month": "Aug",
+            "value": 2696.14,
+            "deposited": 2640.0,
+            "profit": 56.14
+          },
+          {
+            "month": "Sep",
+            "value": 3037.01,
+            "deposited": 2965.0,
+            "profit": 72.01
+          },
+          {
+            "month": "Oct",
+            "value": 3379.89,
+            "deposited": 3290.0,
+            "profit": 89.89
+          },
+          {
+            "month": "Nov",
+            "value": 3724.79,
+            "deposited": 3615.0,
+            "profit": 109.79
+          },
+          {
+            "month": "Dec",
+            "value": 4071.72,
+            "deposited": 3940.0,
+            "profit": 131.72
+          }
+        ]
+      },
+      "worst_drawdown": -159.47
+    },
+    {
+      "key": "spy",
+      "label": "SPY buy and hold (benchmark)",
+      "benchmark": true,
+      "oos_start": "2020-01-02",
+      "oos_end": "2026-12-28",
+      "oos_cagr": 0.142204,
+      "monthly_rate": 0.01114159,
+      "oos_max_drawdown": -0.337173,
+      "lump_sum": {
+        "initial": 1000.0,
+        "total_deposited": 1000.0,
+        "final_value": 1142.2,
+        "profit": 142.2,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 1000.0,
+            "deposited": 1000.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 1011.14,
+            "deposited": 1000.0,
+            "profit": 11.14
+          },
+          {
+            "month": "Feb",
+            "value": 1022.41,
+            "deposited": 1000.0,
+            "profit": 22.41
+          },
+          {
+            "month": "Mar",
+            "value": 1033.8,
+            "deposited": 1000.0,
+            "profit": 33.8
+          },
+          {
+            "month": "Apr",
+            "value": 1045.32,
+            "deposited": 1000.0,
+            "profit": 45.32
+          },
+          {
+            "month": "May",
+            "value": 1056.96,
+            "deposited": 1000.0,
+            "profit": 56.96
+          },
+          {
+            "month": "Jun",
+            "value": 1068.74,
+            "deposited": 1000.0,
+            "profit": 68.74
+          },
+          {
+            "month": "Jul",
+            "value": 1080.65,
+            "deposited": 1000.0,
+            "profit": 80.65
+          },
+          {
+            "month": "Aug",
+            "value": 1092.69,
+            "deposited": 1000.0,
+            "profit": 92.69
+          },
+          {
+            "month": "Sep",
+            "value": 1104.86,
+            "deposited": 1000.0,
+            "profit": 104.86
+          },
+          {
+            "month": "Oct",
+            "value": 1117.17,
+            "deposited": 1000.0,
+            "profit": 117.17
+          },
+          {
+            "month": "Nov",
+            "value": 1129.62,
+            "deposited": 1000.0,
+            "profit": 129.62
+          },
+          {
+            "month": "Dec",
+            "value": 1142.2,
+            "deposited": 1000.0,
+            "profit": 142.2
+          }
+        ]
+      },
+      "contributions": {
+        "initial": 40.0,
+        "total_deposited": 3940.0,
+        "final_value": 4193.78,
+        "profit": 253.78,
+        "monthly": [
+          {
+            "month": "Start",
+            "value": 40.0,
+            "deposited": 40.0,
+            "profit": 0.0
+          },
+          {
+            "month": "Jan",
+            "value": 365.45,
+            "deposited": 365.0,
+            "profit": 0.45
+          },
+          {
+            "month": "Feb",
+            "value": 694.52,
+            "deposited": 690.0,
+            "profit": 4.52
+          },
+          {
+            "month": "Mar",
+            "value": 1027.26,
+            "deposited": 1015.0,
+            "profit": 12.26
+          },
+          {
+            "month": "Apr",
+            "value": 1363.7,
+            "deposited": 1340.0,
+            "profit": 23.7
+          },
+          {
+            "month": "May",
+            "value": 1703.89,
+            "deposited": 1665.0,
+            "profit": 38.89
+          },
+          {
+            "month": "Jun",
+            "value": 2047.88,
+            "deposited": 1990.0,
+            "profit": 57.88
+          },
+          {
+            "month": "Jul",
+            "value": 2395.7,
+            "deposited": 2315.0,
+            "profit": 80.7
+          },
+          {
+            "month": "Aug",
+            "value": 2747.39,
+            "deposited": 2640.0,
+            "profit": 107.39
+          },
+          {
+            "month": "Sep",
+            "value": 3103.0,
+            "deposited": 2965.0,
+            "profit": 138.0
+          },
+          {
+            "month": "Oct",
+            "value": 3462.57,
+            "deposited": 3290.0,
+            "profit": 172.57
+          },
+          {
+            "month": "Nov",
+            "value": 3826.15,
+            "deposited": 3615.0,
+            "profit": 211.15
+          },
+          {
+            "month": "Dec",
+            "value": 4193.78,
+            "deposited": 3940.0,
+            "profit": 253.78
+          }
+        ]
+      },
+      "worst_drawdown": -337.17
+    }
+  ]
+}
