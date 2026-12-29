@@ -18,7 +18,8 @@ import math
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 UI_DIR = Path(__file__).resolve().parent
@@ -100,7 +101,7 @@ def choose_label(requested: str) -> str:
         p.stem.replace("reproduction_", "") for p in (ROOT / "results").glob("reproduction_*.json")
     )
     if not labels:
-        sys.exit("No results/reproduction_*.json found. Run the reproduction step first.")
+        raise DataError("No results/reproduction_*.json found. Run the reproduction step first.")
     # Prefer the frozen-snapshot run (exact reproduction of the published numbers).
     return "snapshot" if "snapshot" in labels else labels[0]
 
@@ -221,11 +222,71 @@ def parse_failed(path: Path) -> dict:
     return {"intro": " ".join(b["text"] for b in intro), "sections": sections}
 
 
-def build_payload(args) -> dict:
+class DataError(ValueError):
+    """Required dashboard input is missing or invalid."""
+
+
+@dataclass
+class ReturnSeries:
+    dates: list[str]
+    values: list[float]
+
+
+@dataclass
+class DashboardData:
+    """Normalized input to the dashboard. Every source loader must return this shape."""
+
+    label: str
+    data_source: str
+    strategies: dict[str, dict]          # id -> name, fixed, drift, passed, failed_criteria
+    benchmark_spy: dict[str, dict]       # period -> metrics
+    returns: dict[str, dict[str, ReturnSeries]]  # convention -> series id (incl. "spy") -> series
+    signals: list[dict]                  # research fields only
+    signal_source: str
+    failed: dict                         # {"intro": str, "sections": [...]}
+
+
+def load_dashboard_data(args: argparse.Namespace) -> DashboardData:
+    """Single entry point for dashboard input.
+
+    Artemis's upcoming results/manifest.json, dashboard.json (or per-strategy CSVs),
+    failed_strategies.json and signals.json can be supported by adding another loader
+    that returns DashboardData and selecting it here.
+    """
+    try:
+        data = load_current_results(args)
+    except DataError:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise DataError(f"could not load dashboard data: {exc}") from exc
+    validate_data(data)
+    return data
+
+
+def validate_data(data: DashboardData) -> None:
+    if not data.strategies:
+        raise DataError("no strategies in results")
+    reference: list[str] | None = None
+    for conv, series in data.returns.items():
+        for key, s in series.items():
+            if len(s.dates) != len(s.values):
+                raise DataError(f"{conv} series {key}: dates and values differ in length")
+            if not s.dates:
+                raise DataError(f"{conv} series {key} is empty")
+            if reference is None:
+                reference = s.dates
+            elif s.dates != reference:
+                raise DataError(f"{conv} series {key}: dates do not match the other chart series")
+            if any(not math.isfinite(v) for v in s.values):
+                raise DataError(f"{conv} series {key}: non-finite return")
+
+
+def load_current_results(args: argparse.Namespace) -> DashboardData:
+    """Read the current reproduction JSON, series CSVs, signals CLI and failed-strategy copy."""
     label = choose_label(args.label)
     results = json.loads((ROOT / "results" / f"reproduction_{label}.json").read_text())
-    strategies = results.get("strategies", {})
-    bench = results.get("benchmark_spy", {})
+    raw = results.get("strategies", {})
+    keys = list(raw)
 
     series_dir = find_series_dir(label, args.series_dir)
     if series_dir is None:
@@ -234,11 +295,7 @@ def build_payload(args) -> dict:
     else:
         log(f"series: {series_dir}")
 
-    keys = list(strategies)
-    colors = {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(keys)}
-    colors["spy"] = SPY_COLOR
-
-    curves: dict = {"fixed": {}, "drift": {}}
+    returns: dict[str, dict[str, ReturnSeries]] = {"fixed": {}, "drift": {}}
     missing = []
     if series_dir:
         for k in keys + ["spy"]:
@@ -247,54 +304,87 @@ def build_payload(args) -> dict:
                 if not p.exists() and conv == "drift":
                     p = series_dir / f"{k}_{label}.csv"  # benchmark has no drift variant
                 if p.exists():
-                    d, r = load_series(p)
-                    curves[conv][k] = curves_from_returns(d, r)
+                    returns[conv][k] = ReturnSeries(*load_series(p))
                 elif conv == "fixed":
                     missing.append(k)
     if missing:
         log("WARNING: missing series for: " + ", ".join(missing))
 
-    rows = []
+    def periods(src: dict) -> dict:
+        return {p: pick_metrics(src.get(p)) for p, _ in PERIODS}
+
+    strategies = {}
     for k in keys:
-        s = strategies[k]
-        entry = {
-            "key": k,
-            "name": pretty(k),
-            "short": SHORT_NAMES.get(k, pretty(k)),
-            "color": colors[k],
+        s = raw[k]
+        fixed = s.get("fixed_weight_convention") or {}
+        strategies[k] = {
+            "name": s.get("name"),
+            "fixed": periods(fixed),
+            "drift": periods(s.get("drift_weight_convention") or fixed),
             "passed": s.get("zeus_pass_criteria_met"),
             "failed_criteria": s.get("zeus_pass_criteria_failed") or [],
-            "metrics": {},
         }
-        for conv, field in (("fixed", "fixed_weight_convention"), ("drift", "drift_weight_convention")):
-            src = s.get(field) or s.get("fixed_weight_convention") or {}
-            entry["metrics"][conv] = {p: pick_metrics(src.get(p)) for p, _ in PERIODS}
-        rows.append(entry)
-    bench_metrics = {p: pick_metrics(bench.get(p)) for p, _ in PERIODS}
 
     signals, signal_source = run_signals(args)
     if signals is None:
-        signals = [strategies[k]["latest_signal"] for k in keys
-                   if isinstance(strategies[k].get("latest_signal"), dict)]
-    clean_signals = []
-    for sig in signals if isinstance(signals, list) else []:
-        if not isinstance(sig, dict):
-            continue
-        item = {f: sig[f] for f in SIGNAL_FIELDS if f in sig}
-        item["name"] = pretty(str(sig.get("strategy", "")))
-        item["color"] = colors.get(str(sig.get("strategy", "")), PALETTE[0])
-        clean_signals.append(item)
+        signals = [raw[k]["latest_signal"] for k in keys if isinstance(raw[k].get("latest_signal"), dict)]
+    clean_signals = [
+        {f: sig[f] for f in SIGNAL_FIELDS if f in sig}
+        for sig in (signals if isinstance(signals, list) else [])
+        if isinstance(sig, dict)
+    ]
+    return DashboardData(
+        label=label,
+        data_source=results.get("data_source", label),
+        strategies=strategies,
+        benchmark_spy=periods(results.get("benchmark_spy", {})),
+        returns=returns,
+        signals=clean_signals,
+        signal_source=signal_source,
+        failed=parse_failed(UI_DIR / "failed_strategies.md"),
+    )
 
-    failed = parse_failed(UI_DIR / "failed_strategies.md")
+
+def build_payload(data: DashboardData) -> dict:
+    """Add presentation details and compute chart curves. Does not read input files."""
+    keys = list(data.strategies)
+    colors = {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(keys)}
+    colors["spy"] = SPY_COLOR
+
+    def name_of(k: str) -> str:
+        return (data.strategies.get(k) or {}).get("name") or pretty(k)
+
+    curves = {
+        conv: {k: curves_from_returns(s.dates, s.values) for k, s in series.items()}
+        for conv, series in data.returns.items()
+    }
+    rows = [
+        {
+            "key": k,
+            "name": name_of(k),
+            "short": SHORT_NAMES.get(k, name_of(k)),
+            "color": colors[k],
+            "passed": data.strategies[k]["passed"],
+            "failed_criteria": data.strategies[k]["failed_criteria"],
+            "metrics": {conv: data.strategies[k][conv] for conv in ("fixed", "drift")},
+        }
+        for k in keys
+    ]
+    signals = []
+    for sig in data.signals:
+        k = str(sig.get("strategy", ""))
+        signals.append({**sig, "name": name_of(k), "color": colors.get(k, PALETTE[0])})
+
+    failed = data.failed
     n_failed = sum(len(t["rows"]) for s in failed["sections"] for t in s["tables"])
-    oos = bench_metrics.get("OOS", {})
+    oos = data.benchmark_spy.get("OOS", {})
     return {
         "meta": {
-            "label": label,
-            "data_source": results.get("data_source", label),
-            "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "signal_source": signal_source,
-            "series_found": bool(series_dir),
+            "label": data.label,
+            "data_source": data.data_source,
+            "built_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+            "signal_source": data.signal_source,
+            "series_found": bool(curves["fixed"]),
             "n_strategies": len(keys),
             "n_failed": n_failed,
             "oos_start": oos.get("start"),
@@ -303,9 +393,9 @@ def build_payload(args) -> dict:
         "periods": [{"key": p, "label": n} for p, n in PERIODS],
         "strategies": rows,
         "benchmark": {"key": "spy", "name": "SPY buy & hold", "short": "SPY buy & hold",
-                      "color": SPY_COLOR, "metrics": bench_metrics},
+                      "color": SPY_COLOR, "metrics": data.benchmark_spy},
         "curves": curves,
-        "signals": clean_signals,
+        "signals": signals,
         "failed": failed,
     }
 
@@ -331,7 +421,11 @@ def main() -> int:
     ap.add_argument("--preview-dir", default=str(PREVIEW_DIR), help="where --screenshots writes dashboard-*.png")
     args = ap.parse_args()
 
-    payload = build_payload(args)
+    try:
+        payload = build_payload(load_dashboard_data(args))
+    except DataError as exc:
+        log(f"ERROR: {exc}")
+        return 1
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(payload))
@@ -339,9 +433,6 @@ def main() -> int:
         f"{len(payload['strategies'])} strategies, {len(payload['curves']['fixed'])} chart series, "
         f"{len(payload['signals'])} signals ({payload['meta']['signal_source']}), "
         f"{payload['meta']['n_failed']} failed-strategy rows")
-    if not payload["strategies"]:
-        log("ERROR: no strategies in results JSON")
-        return 1
     if args.screenshots:
         cap = subprocess.run([sys.executable, str(UI_DIR / "capture.py"), "--site", str(out),
                               "--out", args.preview_dir])
