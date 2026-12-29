@@ -36,7 +36,8 @@ Each researcher used their own split dates and pass rules, noted per section.
 | S7c | FX cross-pair z-score mean reversion | Watchlist | 1.69% | 0.80 | Failed in sample |
 
 Poseidon also reported passes for sector dual momentum (S3), purged walk-forward ML (S5) and a filtered,
-sized put spread (S6a-F, conditional). Those have **not** been reproduced here and are not treated as validated.
+sized put spread (S6a-F, conditional). S3 has since been reproduced here; see the section below. S5 and S6a-F
+have **not** been reproduced and are not treated as validated.
 
 ## Hades (IS 2008-2018, OOS 2019-2026)
 
@@ -49,7 +50,8 @@ sized put spread (S6a-F, conditional). Those have **not** been reproduced here a
 | FX multi-horizon vol-targeted trend | OOS -3.47% CAGR, Sharpe -0.34 |
 
 Hades reported passes for low-vol + trend ETF rotation, long-only pairs, walk-forward LightGBM on index ETFs,
-and an FX carry/trend basket. Those have **not** been reproduced here and are not treated as validated.
+and an FX carry/trend basket. The low-vol rotation has since been reproduced here; see the section below.
+The others have **not** been reproduced and are not treated as validated.
 
 ## Earlier council rounds
 
@@ -59,3 +61,16 @@ and an FX carry/trend basket. Those have **not** been reproduced here and are no
   rule-based round; costs swamp the small moves.
 - Several classic trend/mean-reversion families passed loose per-trade filters in early rounds but none beat
   SPY buy-and-hold on Sharpe out of sample, and some portfolio versions lost money.
+
+## Reproduced here but not validated
+
+These two were reported as passes by their researchers and reproduce in this harness, on both the
+researcher's frozen data and fresh yfinance. They are recorded here because they are **not validated**:
+both trail SPY out of sample, and neither deflated Sharpe reaches 95%. They are research results, not
+rejected strategies. Details: `strategies/poseidon_s3_sector_dm/README.md` and
+`strategies/hades_lowvol_etf/README.md`.
+
+| ID | Strategy | OOS window | OOS CAGR | OOS Sharpe | OOS max DD | Why it is not validated |
+|---|---|---|---:|---:|---:|---|
+| poseidon_s3 | Sector ETF dual momentum, top 3 + SHY | 2018-2026 | 11.39% | 0.724 | -25.34% | Trails SPY (13.70% CAGR, Sharpe 0.770); OOS DSR 80.4% at n=6 and 53.7% at n=30 |
+| hades_lowvol | Low-vol + trend ETF rotation, top 4 | 2019-2026 | 7.30% | 0.802 | -15.95% | Trails SPY (16.22% CAGR, Sharpe 0.876); OOS DSR 82.9% at n=6 and 58.0% at n=29 |

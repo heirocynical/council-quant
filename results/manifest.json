@@ -1,0 +1,671 @@
+{
+  "schema_version": 1,
+  "data_source": "yfinance",
+  "status_values": [
+    "validated",
+    "research",
+    "failed"
+  ],
+  "series_file": "results/dashboard.json",
+  "failed_strategies_file": "results/failed_strategies.json",
+  "signals_file": "results/signals.json",
+  "strategies": [
+    {
+      "key": "s4",
+      "display_name": "S4 Multi-Factor Equity Model",
+      "status": "research",
+      "researcher": "Zeus",
+      "summary": "Reproduces Zeus, but trails SPY out of sample and the deflated Sharpe is well below 95%.",
+      "series_file": "results/dashboard.json",
+      "series_key": "s4",
+      "metrics": {
+        "IS": {
+          "start": "2011-01-03",
+          "end": "2019-12-31",
+          "cagr": 0.126747,
+          "sharpe": 0.908043,
+          "sortino": 1.271814,
+          "max_drawdown": -0.215162,
+          "psr": 0.996185,
+          "dsr": 0.88039,
+          "n_trials": 9,
+          "trades": 108,
+          "win_rate": 0.703704,
+          "profit_factor": 2.324781,
+          "dsr_trial_variance": 0.554629
+        },
+        "OOS": {
+          "start": "2020-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.116143,
+          "sharpe": 0.682393,
+          "sortino": 0.97759,
+          "max_drawdown": -0.28741,
+          "psr": 0.962916,
+          "dsr": 0.609371,
+          "n_trials": 9,
+          "trades": 82,
+          "win_rate": 0.597561,
+          "profit_factor": 1.77436,
+          "dsr_trial_variance": 0.319852
+        },
+        "REC": {
+          "start": "2024-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.08434,
+          "sharpe": 0.634521,
+          "sortino": 0.906668,
+          "max_drawdown": -0.198416,
+          "psr": 0.862357,
+          "dsr": 0.335162,
+          "n_trials": 9,
+          "trades": 34,
+          "win_rate": 0.588235,
+          "profit_factor": 1.472006,
+          "dsr_trial_variance": 0.348305
+        }
+      }
+    },
+    {
+      "key": "s8",
+      "display_name": "S8 Walk-Forward LightGBM ETF Classifier",
+      "status": "research",
+      "researcher": "Zeus",
+      "summary": "Reproduces Zeus, but trails SPY out of sample and the deflated Sharpe is well below 95%.",
+      "series_file": "results/dashboard.json",
+      "series_key": "s8",
+      "metrics": {
+        "IS": {
+          "start": "2015-01-02",
+          "end": "2019-12-31",
+          "cagr": 0.028282,
+          "sharpe": 0.618379,
+          "sortino": 1.090078,
+          "max_drawdown": -0.06488,
+          "psr": 0.937367,
+          "dsr": 0.438388,
+          "n_trials": 9,
+          "trades": 60,
+          "win_rate": 0.6,
+          "profit_factor": 3.039461,
+          "dsr_trial_variance": 0.273516
+        },
+        "OOS": {
+          "start": "2020-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.117852,
+          "sharpe": 0.720827,
+          "sortino": 1.181878,
+          "max_drawdown": -0.292233,
+          "psr": 0.977682,
+          "dsr": 0.656414,
+          "n_trials": 9,
+          "trades": 82,
+          "win_rate": 0.646341,
+          "profit_factor": 3.342511,
+          "dsr_trial_variance": 0.347786
+        },
+        "REC": {
+          "start": "2024-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.030988,
+          "sharpe": 0.282313,
+          "sortino": 0.451914,
+          "max_drawdown": -0.159466,
+          "psr": 0.696199,
+          "dsr": 0.137641,
+          "n_trials": 9,
+          "trades": 34,
+          "win_rate": 0.735294,
+          "profit_factor": 3.787189,
+          "dsr_trial_variance": 0.146147
+        }
+      }
+    },
+    {
+      "key": "poseidon_s3",
+      "display_name": "Poseidon S3 Sector ETF Dual Momentum",
+      "status": "research",
+      "researcher": "Poseidon",
+      "summary": "Reproduces Poseidon, but trails SPY out of sample and the deflated Sharpe is below 95%.",
+      "series_file": "results/dashboard.json",
+      "series_key": "poseidon_s3",
+      "metrics": {
+        "IS": {
+          "start": "2006-01-03",
+          "end": "2017-12-29",
+          "cagr": 0.071355,
+          "sharpe": 0.531217,
+          "sortino": 0.733223,
+          "max_drawdown": -0.231632,
+          "psr": 0.965863,
+          "dsr": 0.703328,
+          "n_trials": 6,
+          "trades": 143,
+          "win_rate": 0.601399,
+          "profit_factor": 1.53824,
+          "dsr_realistic_trials": 0.407978,
+          "n_trials_realistic": 30
+        },
+        "OOS": {
+          "start": "2018-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.113855,
+          "sharpe": 0.724052,
+          "sortino": 0.999694,
+          "max_drawdown": -0.253407,
+          "psr": 0.98365,
+          "dsr": 0.803605,
+          "n_trials": 6,
+          "trades": 107,
+          "win_rate": 0.635514,
+          "profit_factor": 1.69298,
+          "dsr_realistic_trials": 0.536889,
+          "n_trials_realistic": 30
+        },
+        "REC": {
+          "start": "2024-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.143258,
+          "sharpe": 0.990876,
+          "sortino": 1.382661,
+          "max_drawdown": -0.178053,
+          "psr": 0.951944,
+          "dsr": 0.654524,
+          "n_trials": 6,
+          "trades": 35,
+          "win_rate": 0.685714,
+          "profit_factor": 2.805455,
+          "dsr_realistic_trials": 0.361054,
+          "n_trials_realistic": 30
+        }
+      }
+    },
+    {
+      "key": "hades_lowvol",
+      "display_name": "Hades Low-Vol + Trend ETF Rotation",
+      "status": "research",
+      "researcher": "Hades",
+      "summary": "Reproduces Hades, but trails SPY out of sample and the deflated Sharpe is below 95%.",
+      "series_file": "results/dashboard.json",
+      "series_key": "hades_lowvol",
+      "metrics": {
+        "IS": {
+          "start": "2008-01-02",
+          "end": "2018-12-31",
+          "cagr": 0.078174,
+          "sharpe": 0.810925,
+          "sortino": 1.132921,
+          "max_drawdown": -0.141125,
+          "psr": 0.995997,
+          "dsr": 0.9145,
+          "n_trials": 6,
+          "trades": 132,
+          "win_rate": 0.628788,
+          "profit_factor": 1.848937,
+          "dsr_realistic_trials": 0.732324,
+          "n_trials_realistic": 29
+        },
+        "OOS": {
+          "start": "2019-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.072984,
+          "sharpe": 0.802306,
+          "sortino": 1.113892,
+          "max_drawdown": -0.159465,
+          "psr": 0.987168,
+          "dsr": 0.828951,
+          "n_trials": 6,
+          "trades": 95,
+          "win_rate": 0.694737,
+          "profit_factor": 1.773116,
+          "dsr_realistic_trials": 0.579977,
+          "n_trials_realistic": 29
+        },
+        "REC": {
+          "start": "2024-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.089275,
+          "sharpe": 0.959484,
+          "sortino": 1.373695,
+          "max_drawdown": -0.08513,
+          "psr": 0.949086,
+          "dsr": 0.636885,
+          "n_trials": 6,
+          "trades": 35,
+          "win_rate": 0.8,
+          "profit_factor": 2.364186,
+          "dsr_realistic_trials": 0.344291,
+          "n_trials_realistic": 29
+        },
+        "L2Y": {
+          "start": "2024-12-30",
+          "end": "2026-12-28",
+          "cagr": 0.062315,
+          "sharpe": 0.681142,
+          "sortino": 0.968933,
+          "max_drawdown": -0.08513,
+          "psr": 0.829746,
+          "dsr": 0.367022,
+          "n_trials": 6,
+          "trades": 23,
+          "win_rate": 0.826087,
+          "profit_factor": 2.339988,
+          "dsr_realistic_trials": 0.136809,
+          "n_trials_realistic": 29
+        }
+      }
+    },
+    {
+      "key": "spy",
+      "display_name": "SPY buy and hold",
+      "status": "research",
+      "researcher": "benchmark",
+      "summary": "Benchmark. Not a council strategy.",
+      "series_file": "results/dashboard.json",
+      "series_key": "spy",
+      "metrics": {
+        "IS": {
+          "start": "2011-01-03",
+          "end": "2019-12-31",
+          "cagr": 0.132704,
+          "sharpe": 0.944009,
+          "sortino": 1.322131,
+          "max_drawdown": -0.193489,
+          "psr": 0.997291,
+          "dsr": 0.997291,
+          "n_trials": 1
+        },
+        "OOS": {
+          "start": "2020-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.142204,
+          "sharpe": 0.763318,
+          "sortino": 1.079905,
+          "max_drawdown": -0.337173,
+          "psr": 0.976917,
+          "dsr": 0.976917,
+          "n_trials": 1
+        },
+        "REC": {
+          "start": "2024-01-02",
+          "end": "2026-12-28",
+          "cagr": 0.172843,
+          "sharpe": 1.067684,
+          "sortino": 1.573917,
+          "max_drawdown": -0.187552,
+          "psr": 0.969067,
+          "dsr": 0.969067,
+          "n_trials": 1
+        }
+      }
+    },
+    {
+      "key": "zeus_s1",
+      "display_name": "Turn-of-month drift (QQQ/SPY)",
+      "status": "failed",
+      "researcher": "Zeus",
+      "summary": "Weak OOS Sharpe; negative expectancy in 2024-2026",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "3.82%",
+        "OOS Sharpe": "0.39",
+        "OOS max DD": "-17.18%",
+        "OOS DSR": "36.4%"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "zeus_s2a",
+      "display_name": "SPY bull put spread, $5 wide, 100% allocation",
+      "status": "failed",
+      "researcher": "Zeus",
+      "summary": "Positive per-trade edge but full-collateral sizing compounds to ruin",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "-17.96%",
+        "OOS Sharpe": "0.28",
+        "OOS max DD": "-96.53%",
+        "OOS DSR": "25.9%"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "zeus_s2b",
+      "display_name": "SPY bull put spread, $1 wide",
+      "status": "failed",
+      "researcher": "Zeus",
+      "summary": "Bid-ask and fees exceed the credit",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "-83.28%",
+        "OOS Sharpe": "-1.26",
+        "OOS max DD": "-100%",
+        "OOS DSR": "0.0%"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "zeus_s2c",
+      "display_name": "SPY bull put spread, $5 wide, 25% sizing + SHY",
+      "status": "failed",
+      "researcher": "Zeus",
+      "summary": "Drawdown beyond -35% and Sharpe below 0.40; needs large collateral",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "5.32%",
+        "OOS Sharpe": "0.34",
+        "OOS max DD": "-45.95%",
+        "OOS DSR": "26.9%"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "zeus_s3",
+      "display_name": "Cointegrated pairs, long-only",
+      "status": "failed",
+      "researcher": "Zeus",
+      "summary": "Pairs cointegrated in-sample drifted apart out of sample",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "-0.26%",
+        "OOS Sharpe": "0.11",
+        "OOS max DD": "-44.83%",
+        "OOS DSR": "13.4%"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "zeus_s5",
+      "display_name": "Broad-ETF mean reversion (IBS, RSI2, VIX filter)",
+      "status": "failed",
+      "researcher": "Zeus",
+      "summary": "Thin edge, fails Sharpe bar",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "1.10%",
+        "OOS Sharpe": "0.15",
+        "OOS max DD": "-26.47%",
+        "OOS DSR": "16.0%"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "zeus_s6",
+      "display_name": "Weekly walk-forward logistic regression, 16 ETFs",
+      "status": "failed",
+      "researcher": "Zeus",
+      "summary": "Weekly noise swamps the signal after costs",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "-0.43%",
+        "OOS Sharpe": "0.09",
+        "OOS max DD": "-33.67%",
+        "OOS DSR": "12.6%"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "zeus_s7",
+      "display_name": "ETF multi-factor risk-parity rotation",
+      "status": "failed",
+      "researcher": "Zeus",
+      "summary": "Sharpe below 0.40, trails SPY",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "4.14%",
+        "OOS Sharpe": "0.34",
+        "OOS max DD": "-26.45%",
+        "OOS DSR": "26.5%"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s1",
+      "display_name": "ETF RSI(2)+IBS mean reversion",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "Low return and Sharpe",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "1.26%",
+        "OOS Sharpe": "0.24"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s2a",
+      "display_name": "Turn-of-month seasonality",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "Lost money in sample",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "2.36%",
+        "OOS Sharpe": "0.30"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s2b",
+      "display_name": "SPY overnight drift",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "Destroyed by per-side costs",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "-33.05%",
+        "OOS Sharpe": "-3.21"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s4a",
+      "display_name": "Stat-arb pairs, long-only laggard",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "Failed in-sample cointegration check",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "2.56%",
+        "OOS Sharpe": "0.43"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s4b",
+      "display_name": "Stat-arb pairs, long/short",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "No edge after costs",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "0.09%",
+        "OOS Sharpe": "0.05"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s6a_u",
+      "display_name": "SPY put credit spread, unfiltered, 100% risk",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "-85.65% drawdown",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "18.42%",
+        "OOS Sharpe": "0.64"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s6b",
+      "display_name": "SPY $1-wide bull call debit spread",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "Costs and theta",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "-90.90%",
+        "OOS Sharpe": "-1.68"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s7a",
+      "display_name": "FX time-series momentum",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "Negative OOS",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "-1.14%",
+        "OOS Sharpe": "-0.18"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s7b",
+      "display_name": "FX cross-sectional momentum",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "Negative OOS",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "-1.16%",
+        "OOS Sharpe": "-0.31"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "poseidon_s7c",
+      "display_name": "FX cross-pair z-score mean reversion",
+      "status": "failed",
+      "researcher": "Poseidon",
+      "summary": "Failed in sample",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {
+        "OOS CAGR": "1.69%",
+        "OOS Sharpe": "0.80"
+      },
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "hades_spy_1_wide_bull_put_credit_spread",
+      "display_name": "SPY $1-wide bull put credit spread",
+      "status": "failed",
+      "researcher": "Hades",
+      "summary": "Left-tail losses: OOS PF 0.80; collateral requirement too large for very small position sizes",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "hades_spy_1_wide_bull_call_debit_spread",
+      "display_name": "SPY $1-wide bull call debit spread",
+      "status": "failed",
+      "researcher": "Hades",
+      "summary": "About 30% friction per trade on a small debit; PF 0.23",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "hades_index_etf_ibs_mean_reversion",
+      "display_name": "Index ETF IBS mean reversion",
+      "status": "failed",
+      "researcher": "Hades",
+      "summary": "Positive at 5 bps but wiped out at 10 bps; negative in 2025-2026",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "hades_turn_of_month_seasonality",
+      "display_name": "Turn-of-month seasonality",
+      "status": "failed",
+      "researcher": "Hades",
+      "summary": "Positive OOS but lost money in sample (2008-2018)",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "hades_fx_multi_horizon_vol_targeted_trend",
+      "display_name": "FX multi-horizon vol-targeted trend",
+      "status": "failed",
+      "researcher": "Hades",
+      "summary": "OOS -3.47% CAGR, Sharpe -0.34",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "earlier_council_rounds_long_gap_down_fade",
+      "display_name": "Long gap-down fade",
+      "status": "failed",
+      "researcher": "Earlier council rounds",
+      "summary": "negative OOS expectancy (about -0.31% per trade, PF 0.80).",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "earlier_council_rounds_post_earnings_drift_proxy_gap_8_volume",
+      "display_name": "Post-earnings drift proxy (gap > 8% + volume)",
+      "status": "failed",
+      "researcher": "Earlier council rounds",
+      "summary": "negative OOS expectancy (about -0.87%, PF 0.69).",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "earlier_council_rounds_raschke_holy_grail_adx_30_and_larry_williams_volatility_b",
+      "display_name": "Raschke Holy Grail (ADX > 30) and Larry Williams volatility breakout",
+      "status": "failed",
+      "researcher": "Earlier council rounds",
+      "summary": "negative OOS expectancy in the rule-based round; costs swamp the small moves.",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    },
+    {
+      "key": "earlier_council_rounds_several_classic_trend_mean_reversion_families_passed_loos",
+      "display_name": "Several classic trend/mean-reversion families passed loose per-trade filters in early rounds but none beat SPY buy-and-hold on Sharpe out of sample, and some portfolio versions lost money.",
+      "status": "failed",
+      "researcher": "Earlier council rounds",
+      "summary": "",
+      "series_file": null,
+      "series_key": null,
+      "metrics": {},
+      "source": "strategies/failed/README.md"
+    }
+  ]
+}
