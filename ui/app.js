@@ -1,6 +1,20 @@
 (function () {
   "use strict";
   const D = JSON.parse(document.getElementById("dashboard-data").textContent);
+  // Expand the compact chart payload: one shared date index, drawdowns derived from equity.
+  D.curves = (() => {
+    const packed = D.curves;
+    const expanded = packed.equity.map((equity) => {
+      let peak = 1;
+      const drawdown = equity.map((value) => {
+        peak = Math.max(peak, value);
+        return value / peak - 1;
+      });
+      return { dates: packed.dates, equity, drawdown };
+    });
+    return Object.fromEntries(Object.entries(packed.series).map(([conv, series]) =>
+      [conv, Object.fromEntries(Object.entries(series).map(([key, ref]) => [key, expanded[ref]]))]));
+  })();
   const $ = (id) => document.getElementById(id);
   const SVGNS = "http://www.w3.org/2000/svg";
 

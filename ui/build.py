@@ -400,11 +400,27 @@ def build_payload(data: DashboardData) -> dict:
     }
 
 
+def compact_payload(payload: dict) -> dict:
+    """Remove duplicated chart data; app.js restores dates and calculates drawdowns."""
+    dates: list[str] = []
+    unique: list[list[float]] = []
+    curves: dict = {}
+    for conv, series in payload["curves"].items():
+        curves[conv] = {}
+        for key, curve in series.items():
+            dates = dates or curve["dates"]
+            values = curve["equity"]
+            if values not in unique:
+                unique.append(values)
+            curves[conv][key] = next(i for i, v in enumerate(unique) if v == values)
+    return {**payload, "curves": {"dates": dates, "equity": unique, "series": curves}}
+
+
 def render(payload: dict) -> str:
     template = (UI_DIR / "template.html").read_text()
     css = (UI_DIR / "styles.css").read_text()
     js = (UI_DIR / "app.js").read_text()
-    data = json.dumps(payload, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
+    data = json.dumps(compact_payload(payload), separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
     return template.replace("/*__CSS__*/", css).replace("/*__JS__*/", js).replace("/*__DATA__*/null", data)
 
 
